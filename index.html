@@ -1,0 +1,4377 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>TFT Team Planner - Set 19対応 自分用チームプランナー＆メモ</title>
+<style>
+  /* =========================================================
+     TFT Team Planner (Set 19) - Pure Self-Contained CSS
+     ========================================================= */
+  :root {
+    --bg-base: #09101d;
+    --bg-panel: #0f172a;
+    --bg-card: #152136;
+    --bg-elev: #1d2d4a;
+    --bg-input: #0a1220;
+    --border: #263859;
+    --border-soft: rgba(38, 56, 89, 0.7);
+    --gold: #c89b3c;
+    --gold-hover: #e0b34f;
+    --gold-light: #f0e6d2;
+    --gold-dim: rgba(200, 155, 60, 0.16);
+    --text: #e2e8f0;
+    --text-muted: #94a3b8;
+    --text-dim: #64748b;
+    --danger: #ef4444;
+    --ok: #10b981;
+    --c1: #64748b;
+    --c2: #10b981;
+    --c3: #3b82f6;
+    --c4: #a855f7;
+    --c5: #f59e0b;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg-base);
+    color: var(--text);
+    font-family: "Inter", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  button, input, select, textarea {
+    font-family: inherit;
+    font-size: inherit;
+    color: var(--text);
+  }
+
+  button {
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    border-radius: var(--radius-sm);
+    transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.08s ease;
+  }
+
+  button:hover:not(:disabled) {
+    border-color: var(--gold);
+    background: var(--bg-elev);
+  }
+
+  button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  input[type="text"], input[type="number"], select, textarea {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 6px 10px;
+    color: var(--text);
+    outline: none;
+  }
+
+  input[type="text"]:focus, input[type="number"]:focus, select:focus, textarea:focus {
+    border-color: var(--gold);
+  }
+
+  input[type="range"] {
+    accent-color: var(--gold);
+    cursor: pointer;
+  }
+
+  textarea {
+    width: 100%;
+    resize: vertical;
+    line-height: 1.55;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: #0a101d; }
+  ::-webkit-scrollbar-thumb { background: #2d4063; border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--gold); }
+
+  /* 共通ボタン */
+  .btn-gold {
+    background: var(--gold);
+    color: #0b111c;
+    border-color: var(--gold);
+    font-weight: 800;
+    padding: 7px 14px;
+  }
+  .btn-gold:hover:not(:disabled) {
+    background: var(--gold-hover);
+    border-color: var(--gold-hover);
+    color: #0b111c;
+  }
+  .btn-ghost {
+    background: var(--bg-input);
+    border-color: var(--border);
+    color: var(--text);
+    padding: 6px 11px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .btn-gold-outline {
+    background: var(--gold-dim);
+    border-color: rgba(200, 155, 60, 0.58);
+    color: var(--gold-light);
+    padding: 6px 11px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .btn-gold-outline:hover:not(:disabled) {
+    background: rgba(200, 155, 60, 0.28);
+    border-color: var(--gold);
+  }
+  .btn-danger {
+    background: rgba(239, 68, 68, 0.14);
+    border-color: rgba(239, 68, 68, 0.48);
+    color: #fca5a5;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .btn-danger:hover:not(:disabled) {
+    background: rgba(239, 68, 68, 0.28);
+    border-color: var(--danger);
+    color: #fff;
+  }
+
+  /* =========================================================
+     ヘッダー（ホーム）
+     ========================================================= */
+  .app-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(15, 23, 42, 0.96);
+    border-bottom: 1px solid rgba(200, 155, 60, 0.34);
+    padding: 12px 20px;
+    backdrop-filter: blur(8px);
+  }
+  .header-inner {
+    max-width: 1440px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-hex {
+    width: 34px;
+    height: 34px;
+    background: linear-gradient(135deg, #c89b3c, #f0e6d2);
+    clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #0b111c;
+    font-weight: 900;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+  .brand-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--gold-light);
+    letter-spacing: 0.02em;
+  }
+  .brand-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 1px;
+  }
+  .sync-pill {
+    font-size: 10px;
+    padding: 1px 7px;
+    border-radius: 99px;
+    border: 1px solid var(--border);
+    background: var(--bg-input);
+    color: var(--text-muted);
+  }
+  .sync-pill.synced {
+    border-color: rgba(16, 185, 129, 0.5);
+    background: rgba(16, 185, 129, 0.14);
+    color: #6ee7b7;
+  }
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* =========================================================
+     メイン & フィルタバー
+     ========================================================= */
+  .main-wrap {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 18px 20px 48px;
+  }
+  .filter-bar {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 240px;
+  }
+  .search-input {
+    min-width: 180px;
+    flex: 1;
+    max-width: 280px;
+  }
+  .tier-pills {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .tier-pill {
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 99px;
+    background: var(--bg-input);
+    color: var(--text-muted);
+  }
+  .tier-pill.active {
+    background: var(--gold);
+    color: #0b111c;
+    border-color: var(--gold);
+  }
+  .fav-toggle.active {
+    background: rgba(245, 158, 11, 0.2);
+    border-color: #f59e0b;
+    color: #fde68a;
+  }
+
+  /* =========================================================
+     ホーム：構成カード一覧
+     ========================================================= */
+  .comps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 16px;
+  }
+  .comp-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .comp-card:hover {
+    border-color: rgba(200, 155, 60, 0.65);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  }
+  .comp-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .comp-card-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+  }
+  .tier-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 26px;
+    padding: 0 7px;
+    border-radius: 6px;
+    font-weight: 900;
+    font-size: 13px;
+    border: 1px solid transparent;
+    flex-shrink: 0;
+  }
+  .tier-S { background: linear-gradient(135deg, #f43f5e, #f59e0b); color: #fff; border-color: #fde68a; }
+  .tier-A { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border-color: rgba(245, 158, 11, 0.6); }
+  .tier-B { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.6); }
+  .tier-C { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.6); }
+
+  .comp-name {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--gold-light);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .comp-meta {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+  .fav-btn {
+    background: transparent;
+    border-color: transparent;
+    font-size: 18px;
+    line-height: 1;
+    padding: 2px 5px;
+    color: #475569;
+  }
+  .fav-btn.active {
+    color: #fbbf24;
+  }
+  .comp-card-champs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .mini-champ-chip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 48px;
+    gap: 2px;
+    position: relative;
+  }
+  .mini-champ-name {
+    font-size: 9px;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    width: 100%;
+    text-align: center;
+  }
+  .comp-card-traits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .comp-memo-preview {
+    background: var(--bg-input);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-sm);
+    padding: 7px 10px;
+    font-size: 12px;
+    color: var(--text-muted);
+    white-space: pre-wrap;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 36px;
+  }
+  .comp-card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 6px;
+    border-top: 1px solid var(--border-soft);
+  }
+  .comp-card-btns {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .comp-card-btns button {
+    padding: 4px 9px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  /* =========================================================
+     コストカラー & アバター（中央表示 50% 50% デフォルト）
+     ========================================================= */
+  .cost-border-1 { border-color: var(--c1) !important; }
+  .cost-border-2 { border-color: var(--c2) !important; }
+  .cost-border-3 { border-color: var(--c3) !important; }
+  .cost-border-4 { border-color: var(--c4) !important; }
+  .cost-border-5 { border-color: var(--c5) !important; }
+  .cost-border-7 {
+    border-color: #e879f9 !important;
+    box-shadow: 0 0 0 1px rgba(8, 145, 178, 0.72), 0 0 8px rgba(236, 72, 153, 0.48);
+  }
+  .cost-bg-1 { background: linear-gradient(135deg, #334155, #1e293b); }
+  .cost-bg-2 { background: linear-gradient(135deg, #047857, #064e3b); }
+  .cost-bg-3 { background: linear-gradient(135deg, #1d4ed8, #1e3a8a); }
+  .cost-bg-4 { background: linear-gradient(135deg, #7e22ce, #4c1d95); }
+  .cost-bg-5 { background: linear-gradient(135deg, #b45309, #78350f); }
+  .cost-bg-7 { background: linear-gradient(135deg, #0891b2, #a855f7, #ec4899); }
+
+  .champ-avatar {
+    position: relative;
+    border-radius: 7px;
+    border: 2px solid var(--c1);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 800;
+    flex-shrink: 0;
+    user-select: none;
+    background-color: #0b1220;
+  }
+  .champ-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 50%;
+    display: block;
+  }
+  .champ-avatar .fallback-txt {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    letter-spacing: -0.04em;
+  }
+
+  /* シナジーバッジ */
+  .trait-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    border: 1px solid var(--border);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .trait-pill.active-filter {
+    outline: 2px solid var(--gold-light);
+    outline-offset: 1px;
+  }
+  .trait-pill .t-cnt {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px;
+    opacity: 0.92;
+  }
+  .trait-style-0 { background: rgba(15, 23, 42, 0.85); border-color: #334155; color: #94a3b8; }
+  .trait-style-1 { background: linear-gradient(135deg, rgba(180, 83, 9, 0.42), rgba(120, 53, 15, 0.65)); border-color: #b45309; color: #fde68a; }
+  .trait-style-2 { background: linear-gradient(135deg, rgba(148, 163, 184, 0.34), rgba(71, 85, 105, 0.62)); border-color: #cbd5e1; color: #f8fafc; }
+  .trait-style-3 { background: linear-gradient(135deg, rgba(234, 179, 8, 0.42), rgba(161, 98, 7, 0.68)); border-color: #facc15; color: #fef9c3; }
+  .trait-style-4 { background: linear-gradient(135deg, rgba(6, 182, 212, 0.45), rgba(168, 85, 247, 0.52), rgba(236, 72, 153, 0.45)); border-color: #e879f9; color: #ffffff; box-shadow: 0 0 8px rgba(232, 121, 249, 0.35); }
+  .trait-style-5 { background: linear-gradient(135deg, rgba(245, 158, 11, 0.35), rgba(146, 64, 14, 0.62)); border-color: #fbbf24; color: #fef3c7; }
+
+  /* =========================================================
+     モーダルオーバーレイ
+     ========================================================= */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(3, 6, 12, 0.86);
+    backdrop-filter: blur(5px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+  }
+  .modal-box {
+    background: var(--bg-panel);
+    border: 1px solid rgba(200, 155, 60, 0.45);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    width: 100%;
+    max-width: 1440px;
+    height: 94vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .modal-box.compact {
+    max-width: 680px;
+    height: auto;
+    max-height: 88vh;
+  }
+
+  /* =========================================================
+     チームプランナー トップバー & 横並びシナジーバー
+     ========================================================= */
+  .planner-topbar {
+    background: #0d1626;
+    border-bottom: 1px solid rgba(200, 155, 60, 0.35);
+    padding: 9px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .planner-topbar-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 240px;
+  }
+  .planner-back-btn {
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--gold-light);
+    border-color: rgba(200, 155, 60, 0.7);
+    background: #122038;
+    white-space: nowrap;
+  }
+  .planner-name-input {
+    flex: 1;
+    min-width: 140px;
+    max-width: 270px;
+    font-weight: 700;
+    padding: 6px 10px;
+  }
+  .tab-bar {
+    display: flex;
+    background: var(--bg-input);
+    padding: 3px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    gap: 2px;
+  }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  .tab-btn.active {
+    background: var(--gold);
+    color: #0b111c;
+  }
+  .planner-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .synergy-bar {
+    background: #0b1322;
+    border-bottom: 1px solid var(--border);
+    padding: 8px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .synergy-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+  .synergy-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .synergy-label {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--gold-light);
+    white-space: nowrap;
+  }
+  .synergy-list {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    flex: 1;
+    padding: 2px 0;
+  }
+  .synergy-sub-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11px;
+  }
+  .bonus-trait-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .img-pos-quick {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .trait-detail-box {
+    background: #122038;
+    border: 1px solid rgba(200, 155, 60, 0.5);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  /* =========================================================
+     2ペイン本体（左: 選択 / 右: コンパクトアイコン一覧）
+     ========================================================= */
+  .planner-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .planner-2pane {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 46% 54%;
+    overflow: hidden;
+  }
+  .picker-pane {
+    background: var(--bg-base);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .picker-filters {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+    background: #0d1626;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .picker-filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .picker-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .picker-group-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--gold-light);
+    border-bottom: 1px solid var(--border-soft);
+    padding-bottom: 3px;
+    margin-bottom: 6px;
+  }
+  .picker-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+    gap: 7px;
+  }
+  .picker-tile {
+    background: #0e1726;
+    border: 2px solid var(--border);
+    border-radius: 7px;
+    padding: 5px 4px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    position: relative;
+    min-width: 0;
+    text-align: center;
+  }
+  .picker-tile:hover {
+    border-color: var(--gold);
+    background: var(--bg-elev);
+  }
+  .picker-tile.picked {
+    border-color: var(--gold-light) !important;
+    background: rgba(200, 155, 60, 0.2);
+    box-shadow: 0 0 0 1px var(--gold), 0 0 10px rgba(200, 155, 60, 0.45);
+  }
+  .picker-check {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 17px;
+    height: 17px;
+    border-radius: 99px;
+    background: var(--gold);
+    color: #0b111c;
+    font-size: 10px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+  }
+  .picker-unlock {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    font-size: 9px;
+    background: rgba(0, 0, 0, 0.78);
+    border-radius: 4px;
+    padding: 0 2px;
+    z-index: 2;
+  }
+  .picker-tile-name {
+    font-size: 10px;
+    font-weight: 700;
+    color: #f1f5f9;
+    width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .picker-tile-traits {
+    font-size: 8.5px;
+    color: var(--text-muted);
+    width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* =========================================================
+     右ペイン：コンパクト正方形アイコングリッド（~68px）
+     ========================================================= */
+  .roster-pane {
+    background: #0c1422;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .roster-head {
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border-soft);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .roster-title-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .slot-badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: #132036;
+    color: var(--gold);
+    border: 1px solid rgba(200, 155, 60, 0.45);
+  }
+  .auto-sort-badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: rgba(16, 185, 129, 0.14);
+    color: #6ee7b7;
+    border: 1px solid rgba(16, 185, 129, 0.35);
+  }
+  .roster-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .roster-compact-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-content: flex-start;
+  }
+  .compact-unit-tile {
+    width: 78px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 5px 4px 5px;
+    border-radius: 8px;
+    background: #101b2e;
+    border: 1px solid var(--border-soft);
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.1s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+    user-select: none;
+  }
+  .compact-unit-tile:hover {
+    border-color: var(--gold);
+    background: var(--bg-elev);
+    transform: translateY(-1px);
+  }
+  .compact-unit-tile.selected {
+    border-color: var(--gold-light);
+    background: rgba(200, 155, 60, 0.16);
+    box-shadow: 0 0 0 1px var(--gold), 0 0 12px rgba(200, 155, 60, 0.45);
+  }
+  .compact-portrait-wrap {
+    position: relative;
+    width: 64px;
+    height: 64px;
+  }
+  .compact-tl-badge {
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    display: flex;
+    gap: 2px;
+    z-index: 3;
+    pointer-events: none;
+  }
+  .compact-badge-pill {
+    font-size: 9px;
+    line-height: 1.2;
+    padding: 1px 3px;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #fde68a;
+    font-weight: 800;
+  }
+  .compact-star-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    font-size: 8.5px;
+    font-weight: 900;
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.86);
+    color: #fbbf24;
+    border: 1px solid rgba(251, 191, 36, 0.55);
+    z-index: 3;
+    pointer-events: none;
+  }
+  .compact-star-badge.s3 {
+    background: #fbbf24;
+    color: #0b111c;
+  }
+  .compact-remove-btn {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    width: 18px;
+    height: 18px;
+    border-radius: 99px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: var(--danger);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 900;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    z-index: 4;
+  }
+  .compact-unit-tile:hover .compact-remove-btn {
+    display: flex;
+  }
+  .compact-unit-tile:hover .compact-star-badge {
+    opacity: 0;
+  }
+  .compact-unit-name {
+    font-size: 10px;
+    font-weight: 700;
+    color: #f1f5f9;
+    width: 100%;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .compact-unit-items {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 16px;
+  }
+  .item-mini {
+    width: 16px;
+    height: 16px;
+    border-radius: 3px;
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    background: #1e293b;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8px;
+    font-weight: 800;
+    color: #fde68a;
+  }
+  .item-mini img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .compact-empty-tile {
+    width: 78px;
+    height: 106px;
+    border-radius: 8px;
+    background: rgba(9, 16, 28, 0.65);
+    border: 1px dashed rgba(71, 85, 105, 0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(100, 116, 139, 0.55);
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  /* 選択ユニットインスペクター */
+  .inspector-box {
+    background: #101b2e;
+    border: 1px solid rgba(200, 155, 60, 0.58);
+    border-radius: 9px;
+    padding: 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .inspector-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .insp-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .star-seg {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .star-seg button {
+    border: none;
+    border-radius: 0;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 800;
+    background: var(--bg-input);
+    color: var(--text-muted);
+  }
+  .star-seg button.active {
+    background: var(--gold);
+    color: #0b111c;
+  }
+  .img-pos-editor {
+    background: var(--bg-input);
+    border: 1px solid var(--border-soft);
+    border-radius: 7px;
+    padding: 7px 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+  }
+  .img-pos-slider {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .img-pos-slider input[type="range"] {
+    width: 90px;
+  }
+  .item-picker-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    max-height: 92px;
+    overflow-y: auto;
+    padding: 6px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-soft);
+    border-radius: 6px;
+  }
+  .item-pick-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 7px;
+    font-size: 11px;
+    background: #132036;
+  }
+
+  /* 下部アクションバー */
+  .roster-foot {
+    background: #0d1626;
+    border-top: 1px solid var(--border);
+    padding: 9px 14px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .roster-foot button {
+    padding: 8px 10px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+  }
+
+  /* =========================================================
+     4x7 ヘックス配置ボード
+     ========================================================= */
+  .board-tab-wrap {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .bench-strip {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 10px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .bench-unit-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    border-radius: 7px;
+    background: var(--bg-card);
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .bench-unit-btn.selected {
+    border-color: var(--gold-light);
+    background: rgba(200, 155, 60, 0.25);
+  }
+  .hex-board-outer {
+    background: #070c15;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 12px;
+    overflow-x: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .hex-row {
+    display: flex;
+    gap: 6px;
+  }
+  .hex-row.odd {
+    margin-left: 42px;
+  }
+  .hex-cell {
+    width: 78px;
+    height: 86px;
+    clip-path: polygon(50% 0%, 96% 24%, 96% 76%, 50% 100%, 4% 76%, 4% 24%);
+    background: #14223a;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.12s ease, transform 0.1s ease;
+    flex-shrink: 0;
+  }
+  .hex-cell:hover {
+    background: #20365a;
+    transform: scale(1.04);
+  }
+  .hex-cell.drag-over {
+    background: rgba(200, 155, 60, 0.55);
+  }
+  .hex-inner {
+    width: 72px;
+    height: 80px;
+    clip-path: polygon(50% 0%, 96% 24%, 96% 76%, 50% 100%, 4% 76%, 4% 24%);
+    background: #0c1524;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+  .hex-inner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 50%;
+  }
+  .hex-label {
+    position: absolute;
+    bottom: 9px;
+    left: 4px;
+    right: 4px;
+    text-align: center;
+    font-size: 9px;
+    font-weight: 800;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.72);
+    padding: 1px 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hex-top-badge {
+    position: absolute;
+    top: 9px;
+    font-size: 9px;
+    font-weight: 900;
+    color: #fde68a;
+    text-shadow: 0 1px 3px #000;
+  }
+  .hex-cell.c1 { background: #64748b; }
+  .hex-cell.c2 { background: #10b981; }
+  .hex-cell.c3 { background: #3b82f6; }
+  .hex-cell.c4 { background: #a855f7; }
+  .hex-cell.c5 { background: #f59e0b; }
+  .hex-cell.c7 { background: linear-gradient(135deg, #0891b2, #a855f7, #ec4899); }
+
+  /* =========================================================
+     メモ・進行タブ
+     ========================================================= */
+  .notes-wrap {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .note-block {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .note-block.full {
+    grid-column: 1 / -1;
+  }
+  .note-block label {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--gold-light);
+  }
+
+  /* =========================================================
+     Data Dragon & マスタ編集モーダル
+     ========================================================= */
+  .modal-head {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    background: #0d1626;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .modal-body {
+    padding: 14px 16px;
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .master-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .master-row {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .chip-toggle {
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 600;
+    background: #132036;
+    color: var(--text-muted);
+  }
+  .chip-toggle.on {
+    background: rgba(200, 155, 60, 0.25);
+    border-color: var(--gold);
+    color: var(--gold-light);
+    font-weight: 800;
+  }
+  .progress-bar-bg {
+    width: 100%;
+    height: 8px;
+    border-radius: 99px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--gold), #fde68a);
+    transition: width 0.2s ease;
+  }
+  .toast-wrap {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 120;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .toast {
+    background: #132036;
+    border: 1px solid var(--gold);
+    color: var(--gold-light);
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    pointer-events: auto;
+  }
+  .toast-undo-btn {
+    padding: 3px 9px;
+    font-size: 11px;
+    font-weight: 800;
+    background: var(--gold);
+    color: #0b111c;
+    border-color: var(--gold);
+    border-radius: 5px;
+    white-space: nowrap;
+  }
+  .toast-undo-btn:hover:not(:disabled) {
+    background: var(--gold-hover);
+    color: #0b111c;
+  }
+
+  /* モバイル専用UI要素（PCでは非表示） */
+  .mobile-only-btn,
+  .mobile-only-hint,
+  .mobile-only-inline,
+  .mobile-sheet-handle,
+  .mobile-insp-backdrop {
+    display: none;
+  }
+
+  /* レスポンシブ（iPad / iPhone 上下固定UI） */
+  @media (max-width: 1040px) {
+    button,
+    .picker-tile,
+    .compact-unit-tile,
+    .hex-cell {
+      touch-action: manipulation;
+    }
+
+    .mobile-only-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .mobile-only-hint {
+      display: inline;
+      font-size: 9.5px;
+      color: var(--text-dim);
+      white-space: nowrap;
+    }
+    .mobile-only-inline {
+      display: inline;
+    }
+    .roster-hint-desktop,
+    .foot-note-long,
+    .auto-sort-badge {
+      display: none !important;
+    }
+
+    /* プランナーを全画面 100dvh 化（Safariアドレスバー変動対応） */
+    #compEditorModal.modal-overlay {
+      padding: 0;
+      align-items: stretch;
+    }
+    #compEditorModal .modal-box {
+      height: 100vh;
+      height: 100dvh;
+      max-height: 100dvh;
+      border-radius: 0;
+      border: none;
+    }
+
+    /* コンパクト上部バー */
+    .planner-topbar {
+      padding: calc(6px + env(safe-area-inset-top)) 10px 6px;
+      gap: 6px;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .planner-topbar-left {
+      min-width: 0;
+      flex-wrap: nowrap;
+      gap: 6px;
+    }
+    .planner-back-btn {
+      padding: 5px 9px;
+      flex-shrink: 0;
+    }
+    .planner-name-input {
+      min-width: 0;
+      max-width: none;
+      flex: 1;
+      padding: 5px 8px;
+    }
+    #editCompTier {
+      flex-shrink: 0;
+      padding: 4px 6px;
+    }
+    .planner-topbar-right {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+    }
+    .planner-topbar-right .tab-bar {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      padding: 2px;
+    }
+    .planner-topbar-right .tab-btn {
+      padding: 5px 4px;
+      font-size: 11px;
+      text-align: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .planner-topbar-right .btn-gold {
+      padding: 5px 11px;
+      font-size: 12px;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    /* シナジーバー（1行横スクロール＋設定折りたたみ） */
+    .synergy-bar {
+      padding: 5px 10px;
+      gap: 4px;
+    }
+    .synergy-bar-row {
+      gap: 6px;
+    }
+    .synergy-controls {
+      gap: 4px;
+    }
+    .synergy-label {
+      display: none;
+    }
+    .synergy-list {
+      -webkit-overflow-scrolling: touch;
+      gap: 5px;
+    }
+    .synergy-list .trait-pill {
+      padding: 2px 7px;
+      font-size: 10.5px;
+    }
+    .synergy-sub-row {
+      display: none;
+      padding-top: 5px;
+      border-top: 1px dashed var(--border-soft);
+      gap: 6px;
+    }
+    .synergy-sub-row.mobile-open {
+      display: flex;
+    }
+    .trait-detail-box {
+      padding: 4px 8px;
+      font-size: 10.5px;
+    }
+
+    /* 上下固定レイアウト：上が選択グリッド / 下が常時表示のピック中一覧 */
+    .planner-2pane {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .picker-pane {
+      flex: 1 1 auto;
+      min-height: 0;
+      border-right: none;
+      border-bottom: none;
+      overflow: hidden;
+    }
+    .picker-filters {
+      padding: 6px 8px;
+      gap: 5px;
+    }
+    .picker-filter-row {
+      flex-wrap: nowrap;
+      gap: 5px;
+    }
+    #pickerGroupMode {
+      flex: 1 1 48%;
+      min-width: 0;
+    }
+    #pickerTraitFilter {
+      flex: 1 1 52%;
+      min-width: 0 !important;
+    }
+    #pickerSearch {
+      flex: 1;
+      min-width: 0;
+    }
+    #pickerUnlockFilter {
+      flex: 0 0 auto;
+      max-width: 112px;
+    }
+    .picker-scroll {
+      padding: 7px 8px 10px;
+      gap: 9px;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+    .picker-group-head {
+      font-size: 11px;
+      margin-bottom: 4px;
+      padding-bottom: 2px;
+    }
+    .picker-grid {
+      grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
+      gap: 6px;
+    }
+    .picker-tile {
+      padding: 4px 3px 3px;
+      gap: 2px;
+      border-radius: 7px;
+    }
+    .picker-tile .champ-avatar {
+      width: 44px !important;
+      height: 44px !important;
+      font-size: 13px !important;
+    }
+    .picker-tile-name {
+      font-size: 9.5px;
+    }
+    .picker-tile-traits {
+      font-size: 8px;
+    }
+    .picker-check {
+      width: 15px;
+      height: 15px;
+      font-size: 9px;
+      top: 2px;
+      right: 2px;
+    }
+
+    /* 下部ドック：ピック中のチャンピオン一覧を常時ピン留め表示 */
+    .roster-pane {
+      flex: 0 0 auto;
+      overflow: hidden;
+      border-top: 2px solid rgba(200, 155, 60, 0.58);
+      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.55);
+      background: #0a1220;
+      z-index: 10;
+    }
+    .roster-head {
+      padding: 5px 10px;
+      gap: 6px;
+      flex-wrap: nowrap;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .roster-title-group {
+      gap: 6px;
+      flex-wrap: nowrap;
+      min-width: 0;
+    }
+    #rosterCompTitle {
+      display: none;
+    }
+    .slot-badge {
+      font-size: 10.5px;
+      padding: 1px 7px;
+      white-space: nowrap;
+    }
+    .roster-scroll {
+      flex: 0 0 auto;
+      padding: 6px 8px;
+      overflow: visible;
+      gap: 0;
+    }
+
+    /* デフォルト：5×2 コンパクトグリッド（10枠すべてが1画面に収まる） */
+    .roster-compact-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 5px;
+      align-items: stretch;
+      padding-top: 2px;
+      max-height: min(156px, 32dvh);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+    /* 1行横スクロール切替モード */
+    .roster-pane.mobile-single-row .roster-compact-grid {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overflow-y: hidden;
+      max-height: none;
+      gap: 6px;
+      padding-bottom: 2px;
+    }
+    .roster-pane.mobile-single-row .compact-unit-tile,
+    .roster-pane.mobile-single-row .compact-empty-tile {
+      flex: 0 0 60px;
+      width: 60px;
+    }
+
+    .compact-unit-tile {
+      width: 100%;
+      min-height: 64px;
+      padding: 5px 2px 3px;
+      gap: 2px;
+      border-radius: 7px;
+    }
+    .compact-unit-tile:hover {
+      transform: none;
+    }
+    .compact-portrait-wrap {
+      width: 42px;
+      height: 42px;
+    }
+    .compact-portrait-wrap .champ-avatar {
+      width: 42px !important;
+      height: 42px !important;
+      font-size: 13px !important;
+      border-radius: 6px;
+    }
+    .compact-tl-badge {
+      top: -3px;
+      left: -3px;
+      gap: 1px;
+    }
+    .compact-badge-pill {
+      font-size: 7.5px;
+      padding: 0 2px;
+    }
+    .compact-star-badge {
+      top: -3px;
+      right: -3px;
+      font-size: 7.5px;
+      padding: 0 3px;
+    }
+    /* タッチ操作ではダブルタップ削除・シートの「外す」を優先して誤タップ防止 */
+    .compact-remove-btn {
+      display: none !important;
+    }
+    .compact-unit-tile:hover .compact-star-badge {
+      opacity: 1;
+    }
+    .compact-unit-name {
+      font-size: 9px;
+      line-height: 1.15;
+    }
+    /* アイテムミニアイコンはアバター下端に重ねて高さを一定に維持 */
+    .compact-unit-items {
+      position: absolute;
+      top: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      min-height: 0;
+      gap: 1px;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .compact-unit-items:empty {
+      display: none;
+    }
+    .item-mini {
+      width: 12px;
+      height: 12px;
+      font-size: 7px;
+      border-radius: 2px;
+    }
+    .compact-empty-tile {
+      width: 100%;
+      height: auto;
+      min-height: 64px;
+      border-radius: 7px;
+      font-size: 12px;
+    }
+
+    /* 下部アクションバー（iPhoneホームインジケーター回避） */
+    .roster-foot {
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      gap: 6px;
+    }
+    .roster-foot button {
+      padding: 7px 6px;
+      font-size: 11px;
+    }
+
+    /* iOS風ボトムシート：ユニットインスペクター */
+    .mobile-insp-backdrop {
+      display: block;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 14, 0.62);
+      z-index: 80;
+    }
+    .inspector-box {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 85;
+      border-radius: 16px 16px 0 0;
+      border-left: none;
+      border-right: none;
+      border-bottom: none;
+      max-height: 76dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 8px 14px calc(16px + env(safe-area-inset-bottom));
+      box-shadow: 0 -14px 36px rgba(0, 0, 0, 0.72);
+      animation: sheetSlideUp 0.18s ease-out;
+    }
+    .mobile-sheet-handle {
+      display: block;
+      width: 40px;
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(148, 163, 184, 0.55);
+      margin: 2px auto 8px;
+      cursor: pointer;
+    }
+    .inspector-box .item-picker-list {
+      max-height: 140px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .notes-wrap {
+      grid-template-columns: 1fr;
+      padding: 12px 10px calc(18px + env(safe-area-inset-bottom));
+    }
+    .board-tab-wrap {
+      padding: 10px 8px calc(18px + env(safe-area-inset-bottom));
+    }
+    .toast-wrap {
+      top: calc(10px + env(safe-area-inset-top));
+      bottom: auto;
+      left: 10px;
+      right: 10px;
+      align-items: stretch;
+    }
+    .toast {
+      justify-content: space-between;
+    }
+  }
+
+  @keyframes sheetSlideUp {
+    from { transform: translateY(28px); opacity: 0.6; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  @media (max-width: 640px) {
+    /* iPhone SE(375px)や幅360px端末でも4x7ボードが横スクロール無しで収まるサイズ */
+    .hex-board-outer {
+      padding: 12px 4px;
+      gap: 3px;
+    }
+    .hex-row {
+      gap: 3px;
+    }
+    .hex-row.odd {
+      margin-left: 22px;
+    }
+    .hex-cell {
+      width: 42px;
+      height: 47px;
+    }
+    .hex-inner {
+      width: 38px;
+      height: 43px;
+    }
+    /* iOS Safariの入力フォーカス時自動ズームを防止 */
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      font-size: 16px;
+    }
+    .planner-topbar .btn-gold,
+    .planner-topbar-right .tab-btn {
+      font-size: 11px;
+    }
+    .app-header {
+      padding: calc(9px + env(safe-area-inset-top)) 12px 9px;
+    }
+    .header-actions {
+      gap: 6px;
+    }
+    .header-actions button {
+      padding: 5px 8px;
+      font-size: 11px;
+    }
+    .main-wrap {
+      padding: 12px 10px calc(32px + env(safe-area-inset-bottom));
+    }
+    .filter-bar {
+      padding: 10px;
+      gap: 8px;
+    }
+    .search-input {
+      max-width: none;
+      width: 100%;
+    }
+    .comps-grid {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .hex-label {
+      bottom: 6px;
+      font-size: 7.5px;
+    }
+    .hex-top-badge {
+      top: 5px;
+      font-size: 7.5px;
+    }
+  }
+
+  @media (max-width: 380px) {
+    .compact-portrait-wrap {
+      width: 38px;
+      height: 38px;
+    }
+    .compact-portrait-wrap .champ-avatar {
+      width: 38px !important;
+      height: 38px !important;
+    }
+    .compact-unit-items {
+      top: 28px;
+    }
+    .compact-unit-tile,
+    .compact-empty-tile {
+      min-height: 59px;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- =========================================================
+       ヘッダー（ホーム）
+       ========================================================= -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-hex">19</div>
+        <div>
+          <h1 class="brand-title">TFT Team Planner (Set 19)</h1>
+          <div class="brand-sub">
+            <span id="masterCountLabel">Set 19: 94体 / 49特性</span>
+            <span id="ddSyncBadge" class="sync-pill">アイコン未同期</span>
+          </div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn-gold" onclick="openNewComp()">＋ 構成を新規作成</button>
+        <button type="button" class="btn-gold-outline" onclick="openDataDragonModal()">Data Dragon 同期</button>
+        <button type="button" class="btn-ghost" onclick="openMasterModal()">マスタ編集 / シナジー補完</button>
+        <button type="button" class="btn-ghost" onclick="exportCompsJson()">エクスポート (JSON)</button>
+        <button type="button" class="btn-ghost" onclick="document.getElementById('importFileInput').click()">インポート (JSON)</button>
+        <input type="file" id="importFileInput" accept=".json,application/json" class="hidden" onchange="importCompsJson(event)">
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       ホーム：保存済み構成一覧
+       ========================================================= -->
+  <main class="main-wrap">
+    <section class="filter-bar">
+      <div class="filter-group">
+        <input type="text" id="homeSearch" class="search-input" placeholder="構成名・キャラ名・特性・メモを検索..." oninput="renderHome()">
+        <div class="tier-pills" id="homeTierPills">
+          <button type="button" class="tier-pill active" data-tier="ALL" onclick="setHomeTier('ALL')">All</button>
+          <button type="button" class="tier-pill" data-tier="S" onclick="setHomeTier('S')">S</button>
+          <button type="button" class="tier-pill" data-tier="A" onclick="setHomeTier('A')">A</button>
+          <button type="button" class="tier-pill" data-tier="B" onclick="setHomeTier('B')">B</button>
+          <button type="button" class="tier-pill" data-tier="C" onclick="setHomeTier('C')">C</button>
+        </div>
+        <button type="button" id="homeFavToggle" class="btn-ghost fav-toggle" onclick="toggleHomeFavOnly()">★ お気に入りのみ</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <label for="homeSort" style="font-size:12px;color:var(--text-muted);font-weight:700;">並び替え:</label>
+        <select id="homeSort" onchange="renderHome()">
+          <option value="updated">更新日順</option>
+          <option value="tier">Tier順</option>
+          <option value="fav">お気に入り優先</option>
+          <option value="name">名前順</option>
+          <option value="custom">カスタム順（↑↓）</option>
+        </select>
+      </div>
+    </section>
+
+    <section id="compsGrid" class="comps-grid"></section>
+  </main>
+
+  <!-- =========================================================
+       モーダル1：2ペイン チームプランナー（右ペインはコンパクト正方形）
+       ========================================================= -->
+  <div id="compEditorModal" class="modal-overlay hidden">
+    <div id="mobileInspBackdrop" class="mobile-insp-backdrop hidden" onclick="closeInspector()"></div>
+    <div class="modal-box">
+      <!-- トップバー -->
+      <div class="planner-topbar">
+        <div class="planner-topbar-left">
+          <button type="button" class="planner-back-btn" onclick="closeCompEditor()">←<span class="back-label"> 一覧へ戻る</span></button>
+          <input type="text" id="editCompName" class="planner-name-input" placeholder="構成名（例: K/DA コレオグラファー）">
+          <select id="editCompTier">
+            <option value="S">Tier S</option>
+            <option value="A" selected>Tier A</option>
+            <option value="B">Tier B</option>
+            <option value="C">Tier C</option>
+          </select>
+          <button type="button" id="editCompFavBtn" class="fav-btn" title="お気に入り" onclick="toggleEditorFav()">★</button>
+        </div>
+
+        <div class="planner-topbar-right">
+          <div class="tab-bar">
+            <button type="button" id="tabBtn-roster" class="tab-btn active" onclick="switchEditorTab('roster')">チームプランナー</button>
+            <button type="button" id="tabBtn-board" class="tab-btn" onclick="switchEditorTab('board')">配置ボード (4×7)</button>
+            <button type="button" id="tabBtn-notes" class="tab-btn" onclick="switchEditorTab('notes')">メモ・進行</button>
+          </div>
+          <button type="button" class="btn-gold" onclick="saveCompEditor()">保存</button>
+        </div>
+      </div>
+
+      <!-- 上部横並びシナジーバー -->
+      <div class="synergy-bar">
+        <div class="synergy-bar-row">
+          <div class="synergy-controls">
+            <span class="synergy-label">発動シナジー</span>
+            <button type="button" id="toggleInactiveBtn" class="btn-ghost" style="padding:2px 8px;font-size:10px;" onclick="toggleShowInactive()">未発動も表示</button>
+            <button type="button" id="toggleSynergySubBtn" class="btn-ghost mobile-only-btn" style="padding:2px 8px;font-size:10px;" onclick="toggleMobileSynergySub()">紋章・画像</button>
+          </div>
+          <div id="synergyBarList" class="synergy-list"></div>
+        </div>
+        <div id="traitDetailBox" class="trait-detail-box hidden"></div>
+        <div id="synergySubRow" class="synergy-sub-row">
+          <div class="bonus-trait-bar">
+            <span style="color:var(--text-muted);font-weight:700;">+紋章 / 追加特性:</span>
+            <select id="bonusTraitSelect" style="padding:2px 7px;font-size:11px;"></select>
+            <button type="button" class="btn-gold-outline" style="padding:2px 8px;font-size:11px;" onclick="addBonusTrait()">+1 追加</button>
+            <div id="bonusTraitsList" style="display:flex;gap:5px;flex-wrap:wrap;"></div>
+          </div>
+          <div class="img-pos-quick">
+            <span style="color:var(--text-muted);font-weight:700;">画像位置:</span>
+            <select id="globalImgPreset" style="padding:2px 7px;font-size:11px;" onchange="applyGlobalImgPreset(this.value)">
+              <option value="center">中央 (50% / 50%)</option>
+              <option value="right_slight">やや右 (70% / 35%)</option>
+              <option value="right">右寄り (82% / 35%)</option>
+              <option value="top">やや上 (50% / 20%)</option>
+              <option value="contain">全体表示 (contain)</option>
+            </select>
+            <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;color:var(--text-muted);">
+              <input type="checkbox" id="preferLolIconChk" onchange="togglePreferLolIcon(this.checked)">
+              <span>LoL正方形アイコン優先</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- 本体エリア -->
+      <div class="planner-body">
+        <!-- タブ1：2ペイン チームプランナー -->
+        <div id="tabPanel-roster" class="planner-2pane">
+          <!-- 左ペイン：チャンピオン選択 -->
+          <div class="picker-pane">
+            <div class="picker-filters">
+              <div class="picker-filter-row">
+                <select id="pickerGroupMode" onchange="renderChampionPicker()" style="font-size:12px;font-weight:700;color:var(--gold-light);border-color:rgba(200,155,60,0.5);">
+                  <option value="cost">並び: コスト順</option>
+                  <option value="origin">並び: 特性（オリジン）</option>
+                  <option value="class">並び: 特性（クラス）</option>
+                  <option value="all">並び: 特性（すべて）</option>
+                </select>
+                <select id="pickerTraitFilter" onchange="onPickerTraitFilterChange()" style="flex:1;min-width:110px;font-size:12px;"></select>
+                <select id="pickerUnlockFilter" onchange="renderChampionPicker()" style="font-size:11px;">
+                  <option value="ALL">解除: すべて</option>
+                  <option value="UNLOCK">解除限定</option>
+                  <option value="NORMAL">通常のみ</option>
+                </select>
+              </div>
+              <div class="picker-filter-row">
+                <input type="text" id="pickerSearch" placeholder="チャンピオン名で検索..." oninput="renderChampionPicker()" style="flex:1;font-size:12px;">
+              </div>
+            </div>
+            <div id="pickerScroll" class="picker-scroll"></div>
+          </div>
+
+          <!-- 右ペイン：コンパクト正方形アイコン一覧（スマホでは下部常時表示ドック） -->
+          <div class="roster-pane">
+            <div class="roster-head">
+              <div class="roster-title-group">
+                <span id="rosterCompTitle" style="font-weight:800;font-size:14px;color:var(--gold-light);">新規構成</span>
+                <span id="rosterSlotBadge" class="slot-badge">選択中: 0 / 10枠</span>
+                <span class="auto-sort-badge">低コスト順で自動整列</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                <span class="roster-hint-desktop" style="font-size:11px;color:var(--text-muted);">クリックで編集 / ダブルクリックで削除</span>
+                <span class="mobile-only-hint">タップ編集 / 2回削除</span>
+                <button type="button" id="mobileRosterModeBtn" class="btn-ghost mobile-only-btn" style="padding:2px 7px;font-size:10px;" onclick="toggleMobileRosterMode()">1行表示</button>
+              </div>
+            </div>
+
+            <div class="roster-scroll">
+              <div id="rosterGrid" class="roster-compact-grid"></div>
+
+              <!-- 選択中ユニット インスペクター（スマホではiOS風ボトムシート化） -->
+              <div id="unitInspector" class="inspector-box hidden">
+                <div class="mobile-sheet-handle" onclick="closeInspector()" title="閉じる"></div>
+                <div class="inspector-top">
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <div id="inspAvatar"></div>
+                    <div>
+                      <div id="inspName" style="font-weight:800;font-size:14px;color:#fff;"></div>
+                      <div id="inspTraits" style="font-size:11px;color:var(--text-muted);"></div>
+                      <div id="inspUnlock" class="hidden" style="font-size:11px;color:#fcd34d;margin-top:2px;"></div>
+                    </div>
+                  </div>
+                  <div class="insp-controls">
+                    <div class="star-seg">
+                      <button type="button" id="inspStar1" onclick="setInspStar(1)">★1</button>
+                      <button type="button" id="inspStar2" onclick="setInspStar(2)">★2</button>
+                      <button type="button" id="inspStar3" onclick="setInspStar(3)">★3</button>
+                    </div>
+                    <button type="button" id="inspCarryBtn" class="btn-ghost" onclick="toggleInspCarry()">👑 キャリー</button>
+                    <button type="button" class="btn-danger" onclick="removeInspUnit()">外す</button>
+                    <button type="button" class="btn-ghost" onclick="closeInspector()">✕</button>
+                  </div>
+                </div>
+
+                <!-- 個別画像位置調整 -->
+                <div class="img-pos-editor">
+                  <strong style="color:var(--gold-light);">画像表示位置:</strong>
+                  <div class="img-pos-slider">
+                    <span id="inspPosXLabel">横 50%</span>
+                    <input type="range" id="inspPosX" min="0" max="100" value="50" oninput="updateInspImgPos()">
+                  </div>
+                  <div class="img-pos-slider">
+                    <span id="inspPosYLabel">縦 50%</span>
+                    <input type="range" id="inspPosY" min="0" max="100" value="50" oninput="updateInspImgPos()">
+                  </div>
+                  <select id="inspPosFit" style="padding:2px 6px;font-size:11px;" onchange="updateInspImgPos()">
+                    <option value="cover">cover (トリミング)</option>
+                    <option value="contain">contain (全体表示)</option>
+                  </select>
+                  <button type="button" class="btn-ghost" style="padding:2px 8px;font-size:11px;" onclick="resetInspImgPos()">中央に戻す</button>
+                </div>
+
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+                  <span style="font-size:11px;font-weight:700;color:var(--text-muted);">装備アイテム（最大3枠・クリックで解除）</span>
+                  <div id="inspEquipped" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+                </div>
+                <input type="text" id="itemSearch" placeholder="アイテムを検索してクリックで装備..." oninput="renderItemPicker()" style="font-size:12px;">
+                <div id="itemPickerList" class="item-picker-list"></div>
+              </div>
+            </div>
+
+            <!-- 下部アクションバー -->
+            <div class="roster-foot">
+              <button type="button" class="btn-danger" onclick="clearDraftUnits()">🧹 CLEAR</button>
+              <button type="button" id="undoBtn" class="btn-ghost" onclick="undoDraft()" disabled>↩ UNDO</button>
+              <button type="button" class="btn-gold-outline" onclick="switchEditorTab('notes')">📝 <span class="foot-note-long">メモを書く</span><span class="mobile-only-inline">メモ</span></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- タブ2：4×7 ヘックス配置ボード -->
+        <div id="tabPanel-board" class="board-tab-wrap hidden">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+            <div>
+              <strong style="color:var(--gold-light);font-size:14px;">配置ボード (4行 × 7列)</strong>
+              <span style="font-size:12px;color:var(--text-muted);margin-left:8px;">未配置のキャラを選んでマスをクリック、またはドラッグ＆ドロップで配置（再クリック/右クリックで解除）</span>
+            </div>
+            <button type="button" class="btn-danger" onclick="clearBoard()">配置をすべて解除</button>
+          </div>
+          <div id="boardBench" class="bench-strip"></div>
+          <div id="hexBoardOuter" class="hex-board-outer"></div>
+        </div>
+
+        <!-- タブ3：メモ・進行 -->
+        <div id="tabPanel-notes" class="notes-wrap hidden">
+          <div class="note-block full">
+            <label for="noteGeneral">総合メモ</label>
+            <textarea id="noteGeneral" rows="4" placeholder="構成の強み、勝ち筋、リロールタイミングなど..."></textarea>
+          </div>
+          <div class="note-block">
+            <label for="noteEarly">序盤の進行</label>
+            <textarea id="noteEarly" rows="4" placeholder="繋ぎユニット、アイテムホルダー、レベル上げ基準..."></textarea>
+          </div>
+          <div class="note-block">
+            <label for="noteAugments">優先オーグメント</label>
+            <textarea id="noteAugments" rows="4" placeholder="相性の良い金/虹/銀オーグメント..."></textarea>
+          </div>
+          <div class="note-block">
+            <label for="noteItems">アイテム優先度</label>
+            <textarea id="noteItems" rows="4" placeholder="キャリー3種、タンク優先、作成優先の素材..."></textarea>
+          </div>
+          <div class="note-block">
+            <label for="notePosition">配置・対策メモ</label>
+            <textarea id="notePosition" rows="4" placeholder="ゼファー対策、配置のコツ..."></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       モーダル2：Riot Data Dragon 同期
+       ========================================================= -->
+  <div id="ddModal" class="modal-overlay hidden">
+    <div class="modal-box compact">
+      <div class="modal-head">
+        <strong style="color:var(--gold-light);font-size:15px;">Riot Data Dragon 同期</strong>
+        <button type="button" class="btn-ghost" onclick="closeDataDragonModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0;font-size:12px;color:var(--text-muted);">
+          Riot公式 Data Dragon から最新パッチの日本語チャンピオン・特性・アイテム情報を取得し、スプライトシートではなく個別の <code>tft-champion/</code> 画像URLを紐付けます。
+        </p>
+
+        <div class="img-pos-editor" style="justify-content:space-between;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong style="color:var(--gold-light);">全体デフォルト表示位置:</strong>
+            <select id="ddImgPreset" style="padding:3px 8px;font-size:12px;" onchange="applyGlobalImgPreset(this.value)">
+              <option value="center">中央 (50% / 50%)</option>
+              <option value="right_slight">やや右 (70% / 35%)</option>
+              <option value="right">右寄り (82% / 35%)</option>
+              <option value="top">やや上 (50% / 20%)</option>
+              <option value="contain">全体表示 (contain)</option>
+            </select>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;color:var(--text-muted);">
+            <input type="checkbox" id="ddPreferLolChk" onchange="togglePreferLolIcon(this.checked)">
+            <span>LoL正方形アイコン優先（顔中心・未対応はTFT画像）</span>
+          </label>
+        </div>
+
+        <div class="progress-bar-bg">
+          <div id="ddProgressFill" class="progress-bar-fill"></div>
+        </div>
+        <div id="ddStatusText" style="font-size:12px;color:var(--gold-light);min-height:18px;">待機中</div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px;">
+          <button type="button" class="btn-danger" onclick="clearDataDragonCache()">キャッシュ削除</button>
+          <button type="button" id="ddStartBtn" class="btn-gold" onclick="syncDataDragon()">最新データを同期する</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       モーダル3：マスタ編集 / シナジー補完
+       ========================================================= -->
+  <div id="masterModal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <strong style="color:var(--gold-light);font-size:15px;">マスタ編集 / シナジー補完 (Set 19)</strong>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div class="tab-bar">
+            <button type="button" id="mtabBtn-champs" class="tab-btn active" onclick="switchMasterTab('champs')">チャンピオン編集</button>
+            <button type="button" id="mtabBtn-traits" class="tab-btn" onclick="switchMasterTab('traits')">特性編集</button>
+            <button type="button" id="mtabBtn-bulk" class="tab-btn" onclick="switchMasterTab('bulk')">テキスト一括取込</button>
+          </div>
+          <button type="button" class="btn-ghost" onclick="closeMasterModal()">✕</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div id="mtabPanel-champs" style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+            <input type="text" id="masterChampSearch" placeholder="チャンピオン名で絞り込み..." oninput="renderMasterChamps()" style="flex:1;min-width:180px;">
+            <button type="button" class="btn-gold-outline" onclick="addNewMasterChamp()">＋ チャンピオン追加</button>
+          </div>
+          <div id="masterChampsList" class="master-list"></div>
+        </div>
+
+        <div id="mtabPanel-traits" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+            <input type="text" id="masterTraitSearch" placeholder="特性名で絞り込み..." oninput="renderMasterTraits()" style="flex:1;min-width:180px;">
+            <button type="button" class="btn-gold-outline" onclick="addNewMasterTrait()">＋ 特性追加</button>
+          </div>
+          <div id="masterTraitsList" class="master-list"></div>
+        </div>
+
+        <div id="mtabPanel-bulk" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+          <p style="margin:0;font-size:12px;color:var(--text-muted);">
+            1行に「<code>名前, コスト, 特性1, 特性2</code>」の形式で貼り付けると、既存チャンピオンの更新または新規追加ができます。
+          </p>
+          <textarea id="bulkOverrideText" rows="8" placeholder="例:&#10;ケイン, 1, Heartsteel, スレイヤー&#10;アカリ(K/DA), 5, K/DA"></textarea>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;">
+            <button type="button" class="btn-danger" onclick="resetMasterToDefault()">Set 19 内蔵デフォルトに戻す</button>
+            <button type="button" class="btn-gold" onclick="applyBulkOverride()">一括取込を適用</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastWrap" class="toast-wrap"></div>
+
+<script>
+/* =========================================================
+   Set 19 Built-In Master Data (94 Champions / 49 Traits)
+   ========================================================= */
+const DEFAULT_TRAITS = [
+  // Origins (14)
+  { name: "EDM", category: "オリジン", breakpoints: [2], isStarCount: false },
+  { name: "Heartsteel", category: "オリジン", breakpoints: [1, 3, 5, 7], isStarCount: false },
+  { name: "ILLBEATS", category: "オリジン", breakpoints: [2, 3, 4], isStarCount: false },
+  { name: "Ionic Spark", category: "オリジン", breakpoints: [3, 5, 7, 10], isStarCount: false },
+  { name: "K/DA", category: "オリジン", breakpoints: [3, 5, 7, 10, 13, 15, 21], isStarCount: true },
+  { name: "Pentakill", category: "オリジン", breakpoints: [3, 5, 7], isStarCount: false },
+  { name: "R&B", category: "オリジン", breakpoints: [1, 2], isStarCount: false },
+  { name: "True Damage", category: "オリジン", breakpoints: [3, 5], isStarCount: false },
+  { name: "グォ・フォン", category: "オリジン", breakpoints: [2, 3, 4], isStarCount: false },
+  { name: "クラシック", category: "オリジン", breakpoints: [2, 4, 6], isStarCount: false },
+  { name: "ジャズ", category: "オリジン", breakpoints: [2, 3, 4], isStarCount: false },
+  { name: "ハイパーポップ", category: "オリジン", breakpoints: [2, 3, 4, 5], isStarCount: false },
+  { name: "ビーチポップ", category: "オリジン", breakpoints: [3, 5, 7], isStarCount: false },
+  { name: "ロック", category: "オリジン", breakpoints: [3, 4, 5, 7], isStarCount: false },
+
+  // Classes (14)
+  { name: "アルカニスト", category: "クラス", breakpoints: [2, 4, 6], isStarCount: false },
+  { name: "アンコール", category: "クラス", breakpoints: [2, 4], isStarCount: false },
+  { name: "コラボ", category: "クラス", breakpoints: [3, 5], isStarCount: false },
+  { name: "コレオグラファー", category: "クラス", breakpoints: [2, 3, 4, 5], isStarCount: false },
+  { name: "ジャガーノート", category: "クラス", breakpoints: [2, 4, 6], isStarCount: false },
+  { name: "スレイヤー", category: "クラス", breakpoints: [2, 4, 6], isStarCount: false },
+  { name: "トリックショット", category: "クラス", breakpoints: [2, 3, 4], isStarCount: false },
+  { name: "ヒットメーカー", category: "クラス", breakpoints: [2, 4], isStarCount: false },
+  { name: "プロディジー", category: "クラス", breakpoints: [2, 3, 4, 5], isStarCount: false },
+  { name: "フロントマン", category: "クラス", breakpoints: [2, 4, 6], isStarCount: false },
+  { name: "ボディーガード", category: "クラス", breakpoints: [2, 4, 6], isStarCount: false },
+  { name: "マネージャー", category: "クラス", breakpoints: [2, 3, 4], isStarCount: false },
+  { name: "反逆者", category: "クラス", breakpoints: [2, 3, 4, 5], isStarCount: false },
+  { name: "早業", category: "クラス", breakpoints: [2, 3, 4, 5], isStarCount: false },
+
+  // Unique (21)
+  { name: "8ビット", category: "固有", breakpoints: [1], isStarCount: false },
+  { name: "インディー", category: "固有", breakpoints: [1], isStarCount: false },
+  { name: "エモ", category: "固有", breakpoints: [1], isStarCount: false },
+  { name: "カントリー", category: "固有", breakpoints: [1], isStarCount: false },
+  { name: "ゴス", category: "固有", breakpoints: [1], isStarCount: false },
+  { name: "コンポーザー", category: "固有", breakpoints: [1], isStarCount: false },
+  { name: "シンセウェーブ", category: "固有", breakpoints: [1], isStarCount: false },
+  { name: "スーパースター", category: "固有", breakpoints: [1], isStarCount: false },
+  { name: "タンゴ", category: "固有", breakpoints: [1], isStarCount: false },
+  { name: "ディスコ", category: "固有", breakpoints: [1], isStarCount: false },
+  { name: "ハイプマン", category: "固有", breakpoints: [1], isStarCount: false },
+  { name: "ビートマスター", category: "固有", breakpoints: [1], isStarCount: false },
+  { name: "フリースタイル", category: "固有", breakpoints: [1], isStarCount: false },
+  { name: "プロデューサー", category: "固有", breakpoints: [1], isStarCount: false },
+  { name: "ボーイバンド", category: "固有", breakpoints: [1], isStarCount: false },
+  { name: "マリアッチ", category: "固有", breakpoints: [1], isStarCount: false },
+  { name: "メロディーハート", category: "固有", breakpoints: [1], isStarCount: false },
+  { name: "ライジングスター", category: "固有", breakpoints: [1], isStarCount: false },
+  { name: "レコード界の大物", category: "固有", breakpoints: [1], isStarCount: false },
+  { name: "ワン モンスター バンド", category: "固有", breakpoints: [1], isStarCount: false },
+  { name: "風の祝福", category: "固有", breakpoints: [1], isStarCount: false }
+];
+
+const DEFAULT_CHAMPIONS = [
+  // 1コスト (15)
+  { id: "c_varus", name: "ヴァルス", en: "Varus", cost: 1, traits: ["ロック", "アンコール"] },
+  { id: "c_elise", name: "エリス", en: "Elise", cost: 1, traits: ["Ionic Spark", "フロントマン"], heroAug: true },
+  { id: "c_olaf", name: "オラフ", en: "Olaf", cost: 1, traits: ["Pentakill", "ロック", "ジャガーノート"], heroAug: true },
+  { id: "c_katarina", name: "カタリナ", en: "Katarina", cost: 1, traits: ["クラシック", "スレイヤー"] },
+  { id: "c_kayn", name: "ケイン", en: "Kayn", cost: 1, traits: ["Heartsteel", "スレイヤー"] },
+  { id: "c_kennen", name: "ケネン", en: "Kennen", cost: 1, traits: ["True Damage", "ボディーガード"], heroAug: true },
+  { id: "c_ziggs", name: "ジグス", en: "Ziggs", cost: 1, traits: ["ハイパーポップ", "アルカニスト", "早業"] },
+  { id: "c_sett", name: "セト", en: "Sett", cost: 1, traits: ["Heartsteel", "フロントマン"], heroAug: true },
+  { id: "c_zoe", name: "ゾーイ", en: "Zoe", cost: 1, traits: ["ビーチポップ", "アルカニスト"] },
+  { id: "c_taric", name: "タリック", en: "Taric", cost: 1, traits: ["ビーチポップ", "ジャガーノート"] },
+  { id: "c_gnar", name: "ナー", en: "Gnar", cost: 1, traits: ["Pentakill", "トリックショット"] },
+  { id: "c_neeko", name: "ニーコ", en: "Neeko", cost: 1, traits: ["K/DA", "アンコール", "プロディジー"] },
+  { id: "c_yunara", name: "ユナラ", en: "Yunara", cost: 1, traits: ["Ionic Spark", "早業"] },
+  { id: "c_lillia", name: "リリア", en: "Lillia", cost: 1, traits: ["K/DA", "ボディーガード"], heroAug: true },
+  { id: "c_kobuko", name: "コブコ", en: "Kobuko", cost: 1, traits: ["ハイパーポップ", "フロントマン"], unlock: "戦闘に配置:★2のジグスと1個のアイテム" },
+
+  // 2コスト (18)
+  { id: "c_annie", name: "アニー", en: "Annie", cost: 2, traits: ["Ionic Spark", "アルカニスト", "ジャガーノート"], heroAug: true },
+  { id: "c_illaoi", name: "イラオイ", en: "Illaoi", cost: 2, traits: ["ILLBEATS", "フロントマン"] },
+  { id: "c_ezreal", name: "エズリアル", en: "Ezreal", cost: 2, traits: ["Heartsteel", "アンコール"] },
+  { id: "c_karthus", name: "カーサス", en: "Karthus", cost: 2, traits: ["Pentakill", "アルカニスト"] },
+  { id: "c_camille", name: "カミール", en: "Camille", cost: 2, traits: ["ロック", "スレイヤー"] },
+  { id: "c_qiyana", name: "キヤナ", en: "Qiyana", cost: 2, traits: ["True Damage", "反逆者"] },
+  { id: "c_gragas", name: "グラガス", en: "Gragas", cost: 2, traits: ["K/DA", "ジャガーノート"] },
+  { id: "c_jax", name: "ジャックス", en: "Jax", cost: 2, traits: ["EDM", "ボディーガード", "早業"] },
+  { id: "c_nasus", name: "ナサス", en: "Nasus", cost: 2, traits: ["クラシック", "ボディーガード"] },
+  { id: "c_lux", name: "ラックス", en: "Lux", cost: 2, traits: ["Ionic Spark", "プロディジー"] },
+  { id: "c_lucian", name: "ルシアン", en: "Lucian", cost: 2, traits: ["ジャズ", "ヒットメーカー", "アンコール"] },
+  { id: "c_renata", name: "レナータ・グラスク", en: "RenataGlasc", cost: 2, traits: ["クラシック", "コレオグラファー"] },
+  { id: "c_renekton", name: "レネクトン", en: "Renekton", cost: 2, traits: ["ビーチポップ", "フロントマン"], heroAug: true },
+  { id: "c_ashe", name: "アッシュ", en: "Ashe", cost: 2, traits: ["ビーチポップ", "早業"], unlock: "戦闘に配置:アイテムを2個装備した「ビーチポップ」チャンピオン1体。" },
+  { id: "c_samira", name: "サミーラ", en: "Samira", cost: 2, traits: ["クラシック", "反逆者", "トリックショット"], unlock: "戦闘に配置:2個のアイテムを「クラシック」、「反逆者」、または「トリックショット」チャンピオンに装備させる。" },
+  { id: "c_seraphine", name: "セラフィーン", en: "Seraphine", cost: 2, traits: ["インディー"], unlock: "ステージ2のドラフトまでに4回リロールする。" },
+  { id: "c_tristana", name: "トリスターナ", en: "Tristana", cost: 2, traits: ["ハイパーポップ", "ヒットメーカー"], unlock: "戦闘に配置:「ハイパーポップ」が発動した状態で、キルを5獲得する" },
+  { id: "c_lulu", name: "ルル", en: "Lulu", cost: 2, traits: ["ハイパーポップ", "コレオグラファー"], unlock: "戦闘に配置:「ハイパーポップ」チャンピオンが特性を発動した状態でスキルを10回発動する。" },
+
+  // 3コスト (16)
+  { id: "c_amumu", name: "アムム", en: "Amumu", cost: 3, traits: ["エモ"] },
+  { id: "c_viego", name: "ヴィエゴ", en: "Viego", cost: 3, traits: ["Pentakill", "コレオグラファー", "スレイヤー"] },
+  { id: "c_ekko", name: "エコー", en: "Ekko", cost: 3, traits: ["True Damage", "ジャガーノート", "プロディジー"] },
+  { id: "c_ksante", name: "カ・サンテ", en: "KSante", cost: 3, traits: ["Heartsteel", "ボディーガード"] },
+  { id: "c_kaisa", name: "カイ＝サ", en: "KaiSa", cost: 3, traits: ["K/DA", "トリックショット"] },
+  { id: "c_galio", name: "ガリオ", en: "Galio", cost: 3, traits: ["ジャズ", "フロントマン"] },
+  { id: "c_syndra", name: "シンドラ", en: "Syndra", cost: 3, traits: ["ビーチポップ", "コレオグラファー"] },
+  { id: "c_swain", name: "スウェイン", en: "Swain", cost: 3, traits: ["ロック", "アルカニスト", "フロントマン"] },
+  { id: "c_senna", name: "セナ", en: "Senna", cost: 3, traits: ["True Damage", "ヒットメーカー"] },
+  { id: "c_draven", name: "ドレイヴン", en: "Draven", cost: 3, traits: ["ILLBEATS", "トリックショット"] },
+  { id: "c_bard", name: "バード", en: "Bard", cost: 3, traits: ["ジャズ", "早業"] },
+  { id: "c_briar", name: "ブライアー", en: "Briar", cost: 3, traits: ["Ionic Spark", "スレイヤー"] },
+  { id: "c_braum", name: "ブラウム", en: "Braum", cost: 3, traits: ["ILLBEATS", "ジャガーノート"] },
+  { id: "c_malzahar", name: "マルザハール", en: "Malzahar", cost: 3, traits: ["コンポーザー", "プロディジー"] },
+  { id: "c_evelynn", name: "イブリン", en: "Evelynn", cost: 3, traits: ["K/DA", "反逆者"], unlock: "戦闘に配置:「K/DA」または「反逆者」の種類の異なるチャンピオン3体" },
+  { id: "c_tibbers", name: "ティバーズ", en: "Tibbers", cost: 3, traits: ["Ionic Spark", "ボディーガード"], unlock: "戦闘に配置:★2のアニーが1個のアイテムを所持。" },
+
+  // 4コスト (22)
+  { id: "c_ahri", name: "アーリ", en: "Ahri", cost: 4, traits: ["K/DA", "コレオグラファー"] },
+  { id: "c_aurora", name: "オーロラ", en: "Aurora", cost: 4, traits: ["Ionic Spark", "反逆者"] },
+  { id: "c_garen", name: "ガレン", en: "Garen", cost: 4, traits: ["シンセウェーブ", "コレオグラファー"] },
+  { id: "c_graves", name: "グレイブス", en: "Graves", cost: 4, traits: ["ビーチポップ", "反逆者"] },
+  { id: "c_xayah", name: "ザヤ", en: "Xayah", cost: 4, traits: ["グォ・フォン", "ヒットメーカー"] },
+  { id: "c_shyvana", name: "シヴァーナ", en: "Shyvana", cost: 4, traits: ["Ionic Spark", "フロントマン"] },
+  { id: "c_jhin", name: "ジン", en: "Jhin", cost: 4, traits: ["クラシック", "アンコール"] },
+  { id: "c_mel", name: "メル", en: "Mel", cost: 4, traits: ["R&B", "アルカニスト"] },
+  { id: "c_yuumi", name: "ユーミ", en: "Yuumi", cost: 4, traits: ["ILLBEATS", "アンコール"] },
+  { id: "c_yone", name: "ヨネ", en: "Yone", cost: 4, traits: ["Heartsteel", "スレイヤー"] },
+  { id: "c_yorick", name: "ヨリック", en: "Yorick", cost: 4, traits: ["Pentakill", "ジャガーノート"] },
+  { id: "c_leona", name: "レオナ", en: "Leona", cost: 4, traits: ["K/DA", "ボディーガード", "マネージャー"] },
+  { id: "c_rock", name: "ロック", en: "Rock", cost: 4, traits: ["ロック", "早業"] },
+  { id: "c_alistar", name: "アリスター", en: "Alistar", cost: 4, traits: ["カントリー"], unlock: "Lv7以上+戦闘に配置:キャスターまたはマークスマンに「チェイン ベスト」を装備させる。" },
+  { id: "c_alune", name: "アルーン", en: "Alune", cost: 4, traits: ["Heartsteel", "マネージャー", "プロディジー"], unlock: "Lv7以上+戦闘に配置:4体の異なる「Heartsteel」または「プロディジー」のチャンピオン。" },
+  { id: "c_wukong", name: "ウーコン", en: "MonkeyKing", cost: 4, traits: ["グォ・フォン"], unlock: "戦闘に配置:ザヤがフィールドにいる状態で味方が25000のダメージを与える。" },
+  { id: "c_vayne", name: "ヴェイン", en: "Vayne", cost: 4, traits: ["ロック", "トリックショット"], unlock: "Lv7以上+戦闘に配置:「ロック」または「トリックショット」のスターレベルが5種類。" },
+  { id: "c_kayle", name: "ケイル", en: "Kayle", cost: 4, traits: ["Pentakill", "早業"], unlock: "Lv7以上+戦闘に配置:「Pentakill」または「早業」の異なるチャンピオンを4体。" },
+  { id: "c_zac", name: "ザック", en: "Zac", cost: 4, traits: ["ビーチポップ", "ジャガーノート"], unlock: "Lv7以上+戦闘に配置:5種類の「ビーチポップ」または「ジャガーノート」チャンピオン。" },
+  { id: "c_jinx", name: "ジンクス", en: "Jinx", cost: 4, traits: ["Ionic Spark", "ヒットメーカー"], unlock: "Lv7以上+戦闘に配置:「Ionic Spark」または「ヒットメーカー」チャンピオンにアイテムを3個装備する。" },
+  { id: "c_thresh", name: "スレッシュ", en: "Thresh", cost: 4, traits: ["クラシック", "フロントマン"], unlock: "戦闘に配置:275秒間、「クラシック」によって敵を「魅了」状態にする" },
+  { id: "c_yasuo", name: "ヤスオ", en: "Yasuo", cost: 4, traits: ["True Damage", "スレイヤー"], unlock: "Lv7以上+戦闘に配置:合計スターレベル6の「True Damage」または「スレイヤー」チャンピオン" },
+
+  // 5コスト (19)
+  { id: "c_vi", name: "ヴァイ", en: "Vi", cost: 5, traits: ["EDM", "ジャガーノート"] },
+  { id: "c_zeri", name: "ゼリ", en: "Zeri", cost: 5, traits: ["ゴス", "早業"] },
+  { id: "c_tf", name: "ツイステッド・フェイト", en: "TwistedFate", cost: 5, traits: ["タンゴ", "トリックショット"] },
+  { id: "c_mundo", name: "ドクター・ムンド", en: "DrMundo", cost: 5, traits: ["レコード界の大物", "マネージャー"] },
+  { id: "c_nidalee", name: "ニダリー", en: "Nidalee", cost: 5, traits: ["マリアッチ", "コレオグラファー"] },
+  { id: "c_nunu", name: "ヌヌ＆ウィルンプ", en: "Nunu", cost: 5, traits: ["ディスコ", "フロントマン"] },
+  { id: "c_mf", name: "ミス・フォーチュン", en: "MissFortune", cost: 5, traits: ["8ビット", "ヒットメーカー"] },
+  { id: "c_rell", name: "レル", en: "Rell", cost: 5, traits: ["R&B", "ビートマスター"] },
+  { id: "c_akali_kda", name: "アカリ(K/DA)", en: "Akali", cost: 5, traits: ["K/DA"], unlock: "戦闘に配置:True Damage アカリを除く、「K/DA」のスターレベルが異なるユニットを12体解除。" },
+  { id: "c_akali_td", name: "アカリ(True Damage)", en: "Akali", cost: 5, traits: ["True Damage", "フリースタイル"], unlock: "K/DA アカリを解除せずに320「True Damage」アクセサリーを獲得する。" },
+  { id: "c_aphelios", name: "アフェリオス", en: "Aphelios", cost: 5, traits: ["Heartsteel"], unlock: "戦闘に配置:★2のアルーンまたはヨネ。" },
+  { id: "c_gwen", name: "グウェン", en: "Gwen", cost: 5, traits: ["Ionic Spark", "メロディーハート"], unlock: "戦闘に配置:Ionic Sparkのファンが250回声援を送る。" },
+  { id: "c_janna", name: "ジャンナ", en: "Janna", cost: 5, traits: ["風の祝福", "グォ・フォン", "プロディジー"], unlock: "ザヤがフィールドにいる状態で利子を25獲得する。" },
+  { id: "c_taliyah", name: "タリヤ", en: "Taliyah", cost: 5, traits: ["ビーチポップ", "アンコール"], unlock: "戦闘に配置:戦闘開始時、各コストのチャンピオンを1体ずつ「ビーチポップ」のマスに配置する。" },
+  { id: "c_teemo", name: "ティーモ", en: "Teemo", cost: 5, traits: ["ハイパーポップ", "ハイプマン"], unlock: "ハイパーポップ ハイプを900個獲得する。" },
+  { id: "c_pyke", name: "パイク", en: "Pyke", cost: 5, traits: ["ロック", "反逆者"], unlock: "Lv7以上+戦闘に配置:戦闘終了時に85ゴールド以上を所持する。" },
+  { id: "c_vladimir", name: "ブラッドミア", en: "Vladimir", cost: 5, traits: ["クラシック", "アルカニスト"], unlock: "Lv8以上+戦闘に配置:戦場の前衛2列に1のチャンピオンのみ。" },
+  { id: "c_morde", name: "モルデカイザー", en: "Mordekaiser", cost: 5, traits: ["Pentakill"], unlock: "戦闘に配置:合計スターレベル9の「Pentakill」" },
+  { id: "c_leesin", name: "リー・シン", en: "LeeSin", cost: 5, traits: ["グォ・フォン"], unlock: "ザヤがフィールドにいる状態で40のプレイヤーダメージを与える。" },
+
+  // 7コスト (4)
+  { id: "c_smeech", name: "スミーチ", en: "Smeech", cost: 7, traits: ["ジャズ", "スレイヤー"], unlock: "Lv9以上+戦闘に配置:非固有特性を9つ以上発動させる。" },
+  { id: "c_sona", name: "ソナ", en: "Sona", cost: 7, traits: ["プロデューサー", "コラボ"], unlock: "Lv10以上+対人戦で「コラボ」チャンピオンが20回「激励」される。" },
+  { id: "c_baron", name: "バロンナッシャー", en: "BaronNashor", cost: 7, traits: ["ワン モンスター バンド"], slots: 2, unlock: "「バロン」アンサンブルのメンバー5人を全員集める。/ 味方の最も強いマルザハールで60000のダメージを与える。" },
+  { id: "c_rakan", name: "ラカン", en: "Rakan", cost: 7, traits: ["ボーイバンド", "コレオグラファー"], unlock: "レベル8以上で4回連続で戦闘に勝利する / レベル8以上で3回連続で戦闘に敗北する" }
+];
+
+const DEFAULT_ITEMS = [
+  { id: "ie", name: "インフィニティ エッジ" },
+  { id: "lw", name: "ラスト ウィスパー" },
+  { id: "gs", name: "ジャイアント スレイヤー" },
+  { id: "db", name: "デスブレード" },
+  { id: "guinsoo", name: "グインソー レイジブレード" },
+  { id: "bt", name: "ブラッドサースター" },
+  { id: "hoj", name: "ハンド オブ ジャスティス" },
+  { id: "titans", name: "巨人の誓い" },
+  { id: "eon", name: "ナイト エッジ" },
+  { id: "shojin", name: "ショウジンの矛" },
+  { id: "blue", name: "ブルーバフ" },
+  { id: "jg", name: "ジュエル ガントレット" },
+  { id: "rabadon", name: "ラバドン デスキャップ" },
+  { id: "nashor", name: "ナッシャー トゥース" },
+  { id: "morello", name: "モレロノミコン" },
+  { id: "void", name: "ヴォイド スタッフ" },
+  { id: "warmog", name: "ワーモグ アーマー" },
+  { id: "gargoyle", name: "ガーゴイル ストーンプレート" },
+  { id: "bramble", name: "ブランブル ベスト" },
+  { id: "dclaw", name: "ドラゴンクロウ" },
+  { id: "sunfire", name: "サンファイア ケープ" },
+  { id: "evenshroud", name: "イーブンシュラウド" },
+  { id: "redemption", name: "リデンプション" },
+  { id: "crownguard", name: "クラウンガード" },
+  { id: "steadfast", name: "揺るがぬ心" }
+];
+
+const SAMPLE_COMPS = [
+  {
+    id: "comp_sample_kda",
+    name: "K/DA コレオグラファー",
+    tier: "S",
+    fav: true,
+    updatedAt: Date.now() - 1000 * 60 * 30,
+    order: 0,
+    bonusTraits: [],
+    units: [
+      { uid: "u_k1", champId: "c_neeko", stars: 3, carry: false, items: [] },
+      { uid: "u_k2", champId: "c_lillia", stars: 2, carry: false, items: [] },
+      { uid: "u_k3", champId: "c_gragas", stars: 2, carry: false, items: [] },
+      { uid: "u_k4", champId: "c_kaisa", stars: 2, carry: false, items: [] },
+      { uid: "u_k5", champId: "c_evelynn", stars: 2, carry: false, items: [] },
+      { uid: "u_k6", champId: "c_ahri", stars: 2, carry: true, items: ["blue", "jg", "nashor"] },
+      { uid: "u_k7", champId: "c_leona", stars: 2, carry: false, items: ["warmog", "dclaw", "bramble"] }
+    ],
+    board: { "0_2": "u_k2", "0_3": "u_k7", "0_4": "u_k3", "1_5": "u_k5", "3_1": "u_k1", "3_2": "u_k4", "3_6": "u_k6" },
+    notes: {
+      general: "K/DAは合計スターレベル（★）で曲が解放されるため、ニーコ・リリア・グラガスを早めに重ねる。",
+      early: "低コストK/DAで進行し、アーリのAP装備はニーコかカイ＝サに仮持ち。",
+      augments: "リロール系、AP系、複製器系。",
+      items: "アーリ: ブルーバフ / ジュエル / ナッシャー。レオナに防具。",
+      position: "コレオグラファー効果のため、前衛2列・後衛配置を徹底。"
+    }
+  },
+  {
+    id: "comp_sample_hs",
+    name: "Heartsteel フレックス",
+    tier: "A",
+    fav: true,
+    updatedAt: Date.now() - 1000 * 60 * 120,
+    order: 1,
+    bonusTraits: [],
+    units: [
+      { uid: "u_hs1", champId: "c_kayn", stars: 2, carry: false, items: [] },
+      { uid: "u_hs2", champId: "c_sett", stars: 2, carry: false, items: [] },
+      { uid: "u_hs3", champId: "c_ezreal", stars: 2, carry: false, items: [] },
+      { uid: "u_hs4", champId: "c_ksante", stars: 2, carry: false, items: ["warmog", "gargoyle"] },
+      { uid: "u_hs5", champId: "c_yone", stars: 2, carry: true, items: ["bt", "titans", "hoj"] },
+      { uid: "u_hs6", champId: "c_alune", stars: 2, carry: false, items: ["shojin"] },
+      { uid: "u_hs7", champId: "c_aphelios", stars: 2, carry: false, items: ["guinsoo", "ie"] }
+    ],
+    board: { "0_2": "u_hs2", "0_3": "u_hs4", "0_4": "u_hs5", "1_1": "u_hs1", "3_0": "u_hs3", "3_5": "u_hs6", "3_6": "u_hs7" },
+    notes: {
+      general: "Heartsteel(5)でヨネ＆アフェリオスのダブルキャリー。★2アルーンまたはヨネでアフェリオスを解除。",
+      early: "ケイン・セト・エズリアルで早めにHeartsteelを起動。",
+      augments: "スレイヤー紋章、オムニヴァンプ系、経済系。",
+      items: "ヨネ: BT / 巨人 / HoJ。カ・サンテに防具優先。",
+      position: "ヨネは相手キャリーと同サイドの端1つ内側。"
+    }
+  },
+  {
+    id: "comp_sample_ionic",
+    name: "Ionic Spark バリュー",
+    tier: "A",
+    fav: false,
+    updatedAt: Date.now() - 1000 * 60 * 300,
+    order: 2,
+    bonusTraits: [],
+    units: [
+      { uid: "u_i1", champId: "c_elise", stars: 2, carry: false, items: [] },
+      { uid: "u_i2", champId: "c_annie", stars: 2, carry: false, items: [] },
+      { uid: "u_i3", champId: "c_lux", stars: 2, carry: false, items: [] },
+      { uid: "u_i4", champId: "c_tibbers", stars: 2, carry: false, items: ["warmog", "sunfire"] },
+      { uid: "u_i5", champId: "c_aurora", stars: 2, carry: false, items: [] },
+      { uid: "u_i6", champId: "c_jinx", stars: 2, carry: true, items: ["guinsoo", "ie", "lw"] },
+      { uid: "u_i7", champId: "c_gwen", stars: 2, carry: false, items: ["jg", "bt"] }
+    ],
+    board: { "0_2": "u_i1", "0_3": "u_i4", "0_4": "u_i7", "3_0": "u_i2", "3_2": "u_i3", "3_4": "u_i5", "3_6": "u_i6" },
+    notes: {
+      general: "アニー★2＋1アイテムでティバーズを解除し、Ionic Sparkのギフト＆体力増加で盤面を強化。",
+      early: "エリス・アニー・ユナラ・ラックスでIonic Spark(3)を早めに起動。",
+      augments: "戦闘系オーグメント、アイテム系。",
+      items: "ジンクス: グインソー / IE / ラスウィス。余りAPはグウェンかオーロラ。",
+      position: "ティバーズを中央前衛に置き、アニーを後ろで守る。"
+    }
+  }
+];
+
+/* =========================================================
+   Storage Keys, Presets & State
+   ========================================================= */
+const KEYS = {
+  comps: "tft_set19_comps_v3",
+  master: "tft_set19_master_v3",
+  dd: "tft_set19_dd_cache_v3",
+  imgSettings: "tft_set19_img_settings_v3"
+};
+
+const IMG_PRESETS = {
+  center: { x: 50, y: 50, fit: "cover" },
+  right_slight: { x: 70, y: 35, fit: "cover" },
+  right: { x: 82, y: 35, fit: "cover" },
+  top: { x: 50, y: 20, fit: "cover" },
+  contain: { x: 50, y: 50, fit: "contain" }
+};
+
+let comps = [];
+let master = { champions: [], traits: [], items: [] };
+let ddCache = { version: "", champIcons: {}, traitIcons: {}, items: [] };
+let imgSettings = { preset: "center", preferLolIcon: false, overrides: {} };
+
+let homeTierFilter = "ALL";
+let homeFavOnly = false;
+
+let editingCompId = null;
+let draftComp = null;
+let inspectedUid = null;
+let undoStack = [];
+let showInactiveTraits = false;
+let selectedBoardUid = null;
+let draggedBoardUid = null;
+let activeSynergyFilter = null;
+let lastTouchTap = { key: "", time: 0 };
+const MOBILE_MQ = window.matchMedia("(max-width: 1040px)");
+let mobileSingleRow = false;
+let touchState = { x: 0, y: 0, moved: false, handledAt: 0 };
+let mobileTapTimer = null;
+
+function isMobileView() {
+  return MOBILE_MQ.matches;
+}
+
+function recordTouchStart(ev) {
+  if (!ev.touches || ev.touches.length !== 1) return;
+  touchState.x = ev.touches[0].clientX;
+  touchState.y = ev.touches[0].clientY;
+  touchState.moved = false;
+}
+
+function recordTouchMove(ev) {
+  if (!ev.touches || ev.touches.length !== 1) return;
+  const dx = ev.touches[0].clientX - touchState.x;
+  const dy = ev.touches[0].clientY - touchState.y;
+  if (Math.hypot(dx, dy) > 10) touchState.moved = true;
+}
+
+function isRecentTouch() {
+  return Date.now() - touchState.handledAt < 500;
+}
+
+function handleTouchSingleOrDouble(key, onSingleTap, onDoubleTap) {
+  const now = Date.now();
+  if (lastTouchTap.key === key && now - lastTouchTap.time <= 300) {
+    if (mobileTapTimer) {
+      clearTimeout(mobileTapTimer);
+      mobileTapTimer = null;
+    }
+    lastTouchTap.key = "";
+    lastTouchTap.time = 0;
+    onDoubleTap();
+    return true;
+  }
+  if (mobileTapTimer) {
+    clearTimeout(mobileTapTimer);
+    mobileTapTimer = null;
+  }
+  lastTouchTap.key = key;
+  lastTouchTap.time = now;
+  mobileTapTimer = setTimeout(() => {
+    mobileTapTimer = null;
+    lastTouchTap.key = "";
+    lastTouchTap.time = 0;
+    if (typeof onSingleTap === "function") onSingleTap();
+  }, 310);
+  return false;
+}
+
+function handlePickerTouchEnd(ev, champId, isPicked) {
+  if (touchState.moved || !ev.changedTouches || ev.changedTouches.length !== 1) return;
+  touchState.handledAt = Date.now();
+  ev.preventDefault();
+  if (!isPicked) {
+    // 未選択キャラは遅延なしで即追加（スマホではボトムシートを自動表示せず連続ピック可能）
+    onPickerChampClick(champId);
+    return;
+  }
+  handleTouchSingleOrDouble(
+    "p_" + champId,
+    () => onPickerChampClick(champId),
+    () => onPickerChampDblClick(champId)
+  );
+}
+
+function handleRosterTouchEnd(ev, uid) {
+  if (ev.target && ev.target.closest && ev.target.closest(".compact-remove-btn")) return;
+  if (touchState.moved || !ev.changedTouches || ev.changedTouches.length !== 1) return;
+  touchState.handledAt = Date.now();
+  ev.preventDefault();
+  handleTouchSingleOrDouble(
+    "r_" + uid,
+    () => selectInspectUnit(uid),
+    () => removeUnitByUid(uid)
+  );
+}
+
+function toggleMobileSynergySub() {
+  const row = document.getElementById("synergySubRow");
+  const btn = document.getElementById("toggleSynergySubBtn");
+  if (!row || !btn) return;
+  const opened = row.classList.toggle("mobile-open");
+  btn.classList.toggle("btn-gold-outline", opened);
+  btn.textContent = opened ? "閉じる" : "紋章・画像";
+}
+
+function toggleMobileRosterMode() {
+  mobileSingleRow = !mobileSingleRow;
+  safeSet("tft_set19_mobile_rows", mobileSingleRow ? "1row" : "2row");
+  applyMobileRosterMode();
+}
+
+function applyMobileRosterMode() {
+  const pane = document.querySelector(".roster-pane");
+  const btn = document.getElementById("mobileRosterModeBtn");
+  if (pane) pane.classList.toggle("mobile-single-row", !!mobileSingleRow);
+  if (btn) btn.textContent = mobileSingleRow ? "2行全表示" : "1行表示";
+}
+
+function syncInspectorPlacement() {
+  const box = document.getElementById("unitInspector");
+  const modal = document.getElementById("compEditorModal");
+  const scroll = document.querySelector(".roster-scroll");
+  if (!box || !modal || !scroll) return;
+  if (isMobileView()) {
+    if (box.parentElement !== modal) modal.appendChild(box);
+  } else {
+    if (box.parentElement !== scroll) scroll.appendChild(box);
+  }
+  syncInspectorBackdrop();
+}
+
+function syncInspectorBackdrop() {
+  const backdrop = document.getElementById("mobileInspBackdrop");
+  const box = document.getElementById("unitInspector");
+  const rosterVisible = !document.getElementById("tabPanel-roster").classList.contains("hidden");
+  if (!backdrop || !box) return;
+  const shouldShow = isMobileView() && rosterVisible && !!draftComp && !!inspectedUid && !box.classList.contains("hidden");
+  backdrop.classList.toggle("hidden", !shouldShow);
+}
+
+function showToast(msg, undoCallback) {
+  const wrap = document.getElementById("toastWrap");
+  const el = document.createElement("div");
+  el.className = "toast";
+  const textSpan = document.createElement("span");
+  textSpan.textContent = msg;
+  el.appendChild(textSpan);
+
+  let timerId = null;
+  const dismiss = () => {
+    if (timerId) clearTimeout(timerId);
+    el.style.opacity = "0";
+    el.style.transition = "opacity 0.25s ease";
+    setTimeout(() => el.remove(), 260);
+  };
+
+  if (typeof undoCallback === "function") {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "toast-undo-btn";
+    btn.textContent = "元に戻す";
+    btn.onclick = () => {
+      undoCallback();
+      dismiss();
+    };
+    el.appendChild(btn);
+  }
+
+  wrap.appendChild(el);
+  timerId = setTimeout(dismiss, typeof undoCallback === "function" ? 4200 : 2400);
+}
+
+function handleTouchDoubleTap(key, onDoubleTap) {
+  const now = Date.now();
+  if (lastTouchTap.key === key && now - lastTouchTap.time <= 350) {
+    lastTouchTap.key = "";
+    lastTouchTap.time = 0;
+    onDoubleTap();
+    return true;
+  }
+  lastTouchTap.key = key;
+  lastTouchTap.time = now;
+  return false;
+}
+
+function safeGet(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+
+function safeSet(key, val) {
+  try {
+    localStorage.setItem(key, JSON.stringify(val));
+    return true;
+  } catch (e) {
+    showToast("保存容量を超えているか、localStorageが利用できません");
+    return false;
+  }
+}
+
+function esc(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function escJsAttr(str) {
+  return esc(String(str ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/\r?\n/g, " "));
+}
+
+function costNum(cost) {
+  const c = Number(cost) || 1;
+  if (c >= 7) return 7;
+  if (c >= 5) return 5;
+  if (c === 4) return 4;
+  if (c === 3) return 3;
+  if (c === 2) return 2;
+  return 1;
+}
+
+function deepClone(obj) {
+  return JSON.parse(JSON.stringify(obj));
+}
+
+function normName(str) {
+  return String(str || "")
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[\s・＝=&＆\-_'"()（）\/\.]/g, "");
+}
+
+function updateHeaderMeta() {
+  const countEl = document.getElementById("masterCountLabel");
+  if (countEl) {
+    countEl.textContent = `Set 19: ${master.champions.length}体 / ${master.traits.length}特性`;
+  }
+  const badge = document.getElementById("ddSyncBadge");
+  if (badge) {
+    if (ddCache && ddCache.version) {
+      badge.textContent = `Patch ${ddCache.version} 同期済`;
+      badge.classList.add("synced");
+    } else {
+      badge.textContent = "アイコン未同期";
+      badge.classList.remove("synced");
+    }
+  }
+}
+
+/* =========================================================
+   Image Focal Point Helpers (Default: Center 50% 50%)
+   ========================================================= */
+function getChampImgPos(ch) {
+  const preset = IMG_PRESETS[imgSettings.preset] || IMG_PRESETS.center;
+  const ov = (ch && imgSettings.overrides && imgSettings.overrides[ch.id]) || (ch && ch.imagePos);
+  if (ov && typeof ov === "object") {
+    return {
+      x: Math.max(0, Math.min(100, Number(ov.x ?? preset.x))),
+      y: Math.max(0, Math.min(100, Number(ov.y ?? preset.y))),
+      fit: ov.fit === "contain" ? "contain" : (ov.fit === "cover" ? "cover" : preset.fit)
+    };
+  }
+  return { x: preset.x, y: preset.y, fit: preset.fit };
+}
+
+function getChampImgStyle(ch) {
+  const p = getChampImgPos(ch);
+  return `object-fit:${p.fit};object-position:${p.x}% ${p.y}%;`;
+}
+
+const LOL_ICON_KEY_MAP = {
+  RenataGlasc: "Renata",
+  KaiSa: "Kaisa"
+};
+
+function getChampImgUrls(ch) {
+  const tftUrl = ch.icon || "";
+  if (imgSettings.preferLolIcon && ddCache.version && ch.en) {
+    const lolKey = LOL_ICON_KEY_MAP[ch.en] || ch.en;
+    const lolUrl = `https://ddragon.leagueoflegends.com/cdn/${ddCache.version}/img/champion/${lolKey}.png`;
+    return { primary: lolUrl, fallback: tftUrl };
+  }
+  return { primary: tftUrl, fallback: "" };
+}
+
+function renderAvatarHtml(ch, sizePx) {
+  const c = costNum(ch.cost);
+  const initials = esc((ch.name || "?").slice(0, 2));
+  const boxStyle = `width:${sizePx}px;height:${sizePx}px;font-size:${Math.max(9, Math.round(sizePx * 0.34))}px;`;
+  const imgStyle = getChampImgStyle(ch);
+  const { primary, fallback } = getChampImgUrls(ch);
+
+  if (primary) {
+    const fbAttr = fallback ? ` data-fb-src="${esc(fallback)}"` : "";
+    const onErr = `if(this.dataset.fbSrc&&!this.dataset.fb){this.dataset.fb='1';this.src=this.dataset.fbSrc;}else{this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='flex';}`;
+    return `<div class="champ-avatar cost-border-${c} cost-bg-${c}" style="${boxStyle}">
+      <img src="${esc(primary)}" alt="${esc(ch.name)}" style="${imgStyle}"${fbAttr} onerror="${onErr}">
+      <span class="fallback-txt" style="display:none;">${initials}</span>
+    </div>`;
+  }
+  return `<div class="champ-avatar cost-border-${c} cost-bg-${c}" style="${boxStyle}">
+    <span class="fallback-txt">${initials}</span>
+  </div>`;
+}
+
+function syncImgSettingControls() {
+  const p1 = document.getElementById("globalImgPreset");
+  const p2 = document.getElementById("ddImgPreset");
+  const c1 = document.getElementById("preferLolIconChk");
+  const c2 = document.getElementById("ddPreferLolChk");
+  if (p1) p1.value = imgSettings.preset || "center";
+  if (p2) p2.value = imgSettings.preset || "center";
+  if (c1) c1.checked = !!imgSettings.preferLolIcon;
+  if (c2) c2.checked = !!imgSettings.preferLolIcon;
+}
+
+function applyGlobalImgPreset(preset) {
+  imgSettings.preset = IMG_PRESETS[preset] ? preset : "center";
+  safeSet(KEYS.imgSettings, imgSettings);
+  syncImgSettingControls();
+  renderHome();
+  if (draftComp) {
+    renderChampionPicker();
+    renderRosterAndSynergies();
+    if (!document.getElementById("tabPanel-board").classList.contains("hidden")) renderBoardTab();
+  }
+  showToast("画像の表示位置を更新しました");
+}
+
+function togglePreferLolIcon(checked) {
+  imgSettings.preferLolIcon = !!checked;
+  safeSet(KEYS.imgSettings, imgSettings);
+  syncImgSettingControls();
+  renderHome();
+  if (draftComp) {
+    renderChampionPicker();
+    renderRosterAndSynergies();
+    if (!document.getElementById("tabPanel-board").classList.contains("hidden")) renderBoardTab();
+  }
+}
+
+/* =========================================================
+   Init & Master Loading
+   ========================================================= */
+function initApp() {
+  const savedRows = safeGet("tft_set19_mobile_rows", "2row");
+  mobileSingleRow = savedRows === "1row";
+
+  const savedImg = safeGet(KEYS.imgSettings, null);
+  if (savedImg && typeof savedImg === "object") {
+    imgSettings = {
+      preset: IMG_PRESETS[savedImg.preset] ? savedImg.preset : "center",
+      preferLolIcon: !!savedImg.preferLolIcon,
+      overrides: savedImg.overrides && typeof savedImg.overrides === "object" ? savedImg.overrides : {}
+    };
+  }
+
+  const savedDd = safeGet(KEYS.dd, null);
+  if (savedDd && typeof savedDd === "object") {
+    ddCache = {
+      version: savedDd.version || "",
+      champIcons: savedDd.champIcons || {},
+      traitIcons: savedDd.traitIcons || {},
+      items: Array.isArray(savedDd.items) ? savedDd.items : []
+    };
+  }
+
+  const savedMaster = safeGet(KEYS.master, null);
+  if (savedMaster && Array.isArray(savedMaster.champions) && Array.isArray(savedMaster.traits)) {
+    master = {
+      champions: savedMaster.champions,
+      traits: savedMaster.traits,
+      items: ddCache.items.length ? ddCache.items : deepClone(DEFAULT_ITEMS)
+    };
+  } else {
+    master = {
+      champions: deepClone(DEFAULT_CHAMPIONS),
+      traits: deepClone(DEFAULT_TRAITS),
+      items: ddCache.items.length ? ddCache.items : deepClone(DEFAULT_ITEMS)
+    };
+  }
+  applyIconsFromCache();
+
+  const savedComps = safeGet(KEYS.comps, null);
+  if (Array.isArray(savedComps)) {
+    comps = savedComps;
+  } else {
+    comps = deepClone(SAMPLE_COMPS);
+    safeSet(KEYS.comps, comps);
+  }
+
+  syncImgSettingControls();
+  applyMobileRosterMode();
+  syncInspectorPlacement();
+  if (typeof MOBILE_MQ.addEventListener === "function") {
+    MOBILE_MQ.addEventListener("change", syncInspectorPlacement);
+  } else if (typeof MOBILE_MQ.addListener === "function") {
+    MOBILE_MQ.addListener(syncInspectorPlacement);
+  }
+  updateHeaderMeta();
+  renderHome();
+}
+
+function applyIconsFromCache() {
+  master.champions.forEach(ch => {
+    const jKey = normName(ch.name);
+    const eKey = normName(ch.en || "");
+    if (ddCache.champIcons[jKey]) {
+      ch.icon = ddCache.champIcons[jKey];
+    } else if (eKey && ddCache.champIcons[eKey]) {
+      ch.icon = ddCache.champIcons[eKey];
+    }
+  });
+  master.traits.forEach(tr => {
+    const key = normName(tr.name);
+    if (ddCache.traitIcons[key]) {
+      tr.icon = ddCache.traitIcons[key];
+    }
+  });
+  const baseItems = deepClone(DEFAULT_ITEMS);
+  if (ddCache.items && ddCache.items.length > 0) {
+    const ddByName = new Map();
+    const ddById = new Map();
+    ddCache.items.forEach(it => {
+      const k = normName(it.name);
+      if (k && !ddByName.has(k)) ddByName.set(k, it);
+      if (it.id) ddById.set(it.id, it);
+    });
+    const matchedIds = new Set();
+    const matchedNames = new Set();
+    baseItems.forEach(it => {
+      const k = normName(it.name);
+      const found = ddById.get(it.id) || ddByName.get(k);
+      if (found && found.icon) it.icon = found.icon;
+      if (found && found.id) matchedIds.add(found.id);
+      if (k) matchedNames.add(k);
+    });
+    const extras = ddCache.items.filter(it => !matchedIds.has(it.id) && !matchedNames.has(normName(it.name)));
+    master.items = baseItems.concat(extras);
+  } else {
+    master.items = baseItems;
+  }
+}
+
+/* =========================================================
+   Sorting & Synergy Calculation
+   ========================================================= */
+function sortUnitsByCost(units) {
+  if (!Array.isArray(units)) return [];
+  const cMap = new Map(master.champions.map(c => [c.id, c]));
+  return units.sort((a, b) => {
+    const ca = cMap.get(a.champId) || { cost: 99, name: "" };
+    const cb = cMap.get(b.champId) || { cost: 99, name: "" };
+    if (ca.cost !== cb.cost) return ca.cost - cb.cost;
+    return ca.name.localeCompare(cb.name, "ja");
+  });
+}
+
+function getTeamSlots(units) {
+  const cMap = new Map(master.champions.map(c => [c.id, c]));
+  return (units || []).reduce((acc, u) => {
+    const ch = cMap.get(u.champId);
+    return acc + (ch && ch.slots ? ch.slots : 1);
+  }, 0);
+}
+
+function computeSynergies(comp) {
+  const cMap = new Map(master.champions.map(c => [c.id, c]));
+  const tMap = new Map(master.traits.map(t => [t.name, t]));
+  const seenChamps = new Set();
+  const counts = new Map();
+
+  (comp.units || []).forEach(u => {
+    const ch = cMap.get(u.champId);
+    if (!ch || seenChamps.has(ch.id)) return;
+    seenChamps.add(ch.id);
+    (ch.traits || []).forEach(tn => {
+      const tDef = tMap.get(tn);
+      const inc = (tDef && tDef.isStarCount) ? (Number(u.stars) || 2) : 1;
+      counts.set(tn, (counts.get(tn) || 0) + inc);
+    });
+  });
+
+  (comp.bonusTraits || []).forEach(tn => {
+    if (!tn) return;
+    counts.set(tn, (counts.get(tn) || 0) + 1);
+  });
+
+  const results = [];
+  counts.forEach((count, name) => {
+    const def = tMap.get(name) || { name, category: "オリジン", breakpoints: [1], isStarCount: false };
+    const bps = (def.breakpoints && def.breakpoints.length) ? def.breakpoints.slice().sort((a, b) => a - b) : [1];
+    let activeIdx = -1;
+    for (let i = 0; i < bps.length; i++) {
+      if (count >= bps[i]) activeIdx = i;
+    }
+    let style = 0;
+    if (activeIdx >= 0) {
+      if (def.category === "固有") style = 5;
+      else if (bps.length === 1) style = 3;
+      else if (activeIdx === bps.length - 1 && bps.length >= 3) style = 4;
+      else if (activeIdx === 0) style = 1;
+      else if (activeIdx === 1) style = 2;
+      else style = 3;
+    }
+    const nextBp = activeIdx + 1 < bps.length ? bps[activeIdx + 1] : bps[bps.length - 1];
+    results.push({
+      name,
+      category: def.category,
+      count,
+      nextBp,
+      bps,
+      style,
+      isStarCount: !!def.isStarCount
+    });
+  });
+
+  results.sort((a, b) => {
+    if ((a.style > 0) !== (b.style > 0)) return a.style > 0 ? -1 : 1;
+    if (b.style !== a.style) return b.style - a.style;
+    if (b.count !== a.count) return b.count - a.count;
+    return a.name.localeCompare(b.name, "ja");
+  });
+  return results;
+}
+
+/* =========================================================
+   Home View
+   ========================================================= */
+function setHomeTier(tier) {
+  homeTierFilter = tier;
+  document.querySelectorAll("#homeTierPills .tier-pill").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.tier === tier);
+  });
+  renderHome();
+}
+
+function toggleHomeFavOnly() {
+  homeFavOnly = !homeFavOnly;
+  document.getElementById("homeFavToggle").classList.toggle("active", homeFavOnly);
+  renderHome();
+}
+
+function renderHome() {
+  const q = document.getElementById("homeSearch").value.trim().toLowerCase();
+  const sortMode = document.getElementById("homeSort").value;
+  const cMap = new Map(master.champions.map(c => [c.id, c]));
+
+  let list = comps.filter(comp => {
+    if (homeTierFilter !== "ALL" && comp.tier !== homeTierFilter) return false;
+    if (homeFavOnly && !comp.fav) return false;
+    if (q) {
+      const champNames = (comp.units || []).map(u => (cMap.get(u.champId) || {}).name || "").join(" ");
+      const traitNames = computeSynergies(comp).map(s => s.name).join(" ");
+      const memoText = Object.values(comp.notes || {}).join(" ");
+      if (!`${comp.name} ${champNames} ${traitNames} ${memoText}`.toLowerCase().includes(q)) return false;
+    }
+    return true;
+  });
+
+  const tierRank = { S: 0, A: 1, B: 2, C: 3 };
+  list.sort((a, b) => {
+    if (sortMode === "tier") {
+      const dt = (tierRank[a.tier] ?? 9) - (tierRank[b.tier] ?? 9);
+      return dt !== 0 ? dt : (b.updatedAt || 0) - (a.updatedAt || 0);
+    }
+    if (sortMode === "fav") {
+      if (!!a.fav !== !!b.fav) return a.fav ? -1 : 1;
+      return (b.updatedAt || 0) - (a.updatedAt || 0);
+    }
+    if (sortMode === "name") return (a.name || "").localeCompare(b.name || "", "ja");
+    if (sortMode === "custom") return (a.order ?? 999) - (b.order ?? 999);
+    return (b.updatedAt || 0) - (a.updatedAt || 0);
+  });
+
+  const grid = document.getElementById("compsGrid");
+  if (list.length === 0) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:48px 16px;background:var(--bg-panel);border:1px dashed var(--border);border-radius:12px;color:var(--text-muted);">
+      条件に一致する構成がありません。「＋ 構成を新規作成」から作成してください。
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map((comp, idx) => {
+    const sortedUnits = sortUnitsByCost(deepClone(comp.units || []));
+    const syns = computeSynergies(comp).filter(s => s.style > 0).slice(0, 6);
+    const slots = getTeamSlots(comp.units);
+    const memo = (comp.notes && comp.notes.general) ? comp.notes.general : "（メモなし）";
+    const updatedStr = comp.updatedAt ? new Date(comp.updatedAt).toLocaleDateString("ja-JP") : "";
+
+    const champsHtml = sortedUnits.map(u => {
+      const ch = cMap.get(u.champId) || { name: "?", cost: 1 };
+      return `<div class="mini-champ-chip" title="${esc(ch.name)} (${ch.cost}コスト)">
+        ${u.carry ? '<span style="position:absolute;top:-5px;left:0;font-size:10px;z-index:2;">👑</span>' : ''}
+        <span style="position:absolute;top:-5px;right:0;font-size:7px;background:#000c;color:#fbbf24;padding:0 2px;border-radius:3px;z-index:2;">★${u.stars || 2}</span>
+        ${renderAvatarHtml(ch, 42)}
+        <span class="mini-champ-name">${esc(ch.name)}</span>
+      </div>`;
+    }).join("");
+
+    const traitsHtml = syns.map(s =>
+      `<span class="trait-pill trait-style-${s.style}">${esc(s.name)} <span class="t-cnt">${s.count}${s.isStarCount ? "★" : ""}</span></span>`
+    ).join("");
+    const prevId = idx > 0 ? list[idx - 1].id : "";
+    const nextId = idx < list.length - 1 ? list[idx + 1].id : "";
+    const moveBtns = sortMode === "custom" ? `
+      <button type="button" onclick="moveCompCustom('${escJsAttr(comp.id)}', -1, '${escJsAttr(prevId)}')" ${idx === 0 ? "disabled" : ""}>↑</button>
+      <button type="button" onclick="moveCompCustom('${escJsAttr(comp.id)}', 1, '${escJsAttr(nextId)}')" ${idx === list.length - 1 ? "disabled" : ""}>↓</button>
+    ` : "";
+
+    return `<article class="comp-card">
+      <div class="comp-card-head">
+        <div class="comp-card-title-row">
+          <span class="tier-badge tier-${esc(comp.tier || 'A')}">${esc(comp.tier || 'A')}</span>
+          <div style="min-width:0;flex:1;">
+            <h2 class="comp-name" title="${esc(comp.name)}">${esc(comp.name)}</h2>
+            <div class="comp-meta">${sortedUnits.length}体 / ${slots}枠 ・ 更新 ${esc(updatedStr)}</div>
+          </div>
+        </div>
+        <button type="button" class="fav-btn ${comp.fav ? 'active' : ''}" onclick="toggleCompFav('${esc(comp.id)}')">★</button>
+      </div>
+      <div class="comp-card-champs">${champsHtml || '<span style="font-size:12px;color:var(--text-dim);">チャンピオン未選択</span>'}</div>
+      <div class="comp-card-traits">${traitsHtml || '<span style="font-size:11px;color:var(--text-dim);">発動シナジーなし</span>'}</div>
+      <div class="comp-memo-preview">${esc(memo)}</div>
+      <div class="comp-card-foot">
+        <div class="comp-card-btns">${moveBtns}</div>
+        <div class="comp-card-btns">
+          <button type="button" class="btn-gold-outline" onclick="openEditComp('${esc(comp.id)}')">編集</button>
+          <button type="button" class="btn-ghost" onclick="duplicateComp('${esc(comp.id)}')">複製</button>
+          <button type="button" class="btn-danger" onclick="deleteComp('${esc(comp.id)}')">削除</button>
+        </div>
+      </div>
+    </article>`;
+  }).join("");
+}
+
+function toggleCompFav(id) {
+  const c = comps.find(x => x.id === id);
+  if (!c) return;
+  c.fav = !c.fav;
+  safeSet(KEYS.comps, comps);
+  renderHome();
+}
+
+function duplicateComp(id) {
+  const src = comps.find(x => x.id === id);
+  if (!src) return;
+  const copy = deepClone(src);
+  copy.id = "comp_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+  copy.name = `${src.name} (コピー)`;
+  copy.updatedAt = Date.now();
+  copy.order = comps.length;
+  comps.unshift(copy);
+  safeSet(KEYS.comps, comps);
+  renderHome();
+  showToast("構成を複製しました");
+}
+
+function deleteComp(id) {
+  const idx = comps.findIndex(x => x.id === id);
+  if (idx < 0) return;
+  const removed = comps[idx];
+  comps.splice(idx, 1);
+  safeSet(KEYS.comps, comps);
+  renderHome();
+  showToast(`「${removed.name || "構成"}」を削除しました`, () => {
+    comps.splice(Math.min(idx, comps.length), 0, removed);
+    safeSet(KEYS.comps, comps);
+    renderHome();
+    showToast("構成を復元しました");
+  });
+}
+
+function moveCompCustom(id, dir, targetId) {
+  comps.sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+  comps.forEach((c, i) => { c.order = i; });
+  const i = comps.findIndex(c => c.id === id);
+  const j = targetId ? comps.findIndex(c => c.id === targetId) : i + dir;
+  if (i < 0 || j < 0 || j >= comps.length || i === j) return;
+  [comps[i], comps[j]] = [comps[j], comps[i]];
+  comps.forEach((c, idx) => { c.order = idx; });
+  safeSet(KEYS.comps, comps);
+  renderHome();
+}
+
+/* =========================================================
+   Export / Import JSON (includes imageSettings)
+   ========================================================= */
+function exportCompsJson() {
+  const payload = {
+    app: "TFT Team Planner Set 19",
+    exportedAt: new Date().toISOString(),
+    imgSettings,
+    comps
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `tft_set19_comps_${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast("JSONをエクスポートしました");
+}
+
+function importCompsJson(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  ev.target.value = "";
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(String(reader.result));
+      const imported = Array.isArray(data) ? data : (data && data.comps);
+      if (!Array.isArray(imported)) throw new Error("形式エラー");
+      comps = imported.filter(c => c && typeof c === "object").map((c, idx) => ({
+        ...c,
+        id: c.id ? String(c.id) : `comp_imp_${Date.now()}_${idx}`,
+        name: c.name ? String(c.name) : "無題の構成",
+        tier: ["S", "A", "B", "C"].includes(c.tier) ? c.tier : "A",
+        fav: !!c.fav,
+        updatedAt: c.updatedAt ? Number(c.updatedAt) : Date.now(),
+        order: typeof c.order === "number" ? c.order : idx,
+        bonusTraits: Array.isArray(c.bonusTraits) ? c.bonusTraits : [],
+        units: Array.isArray(c.units) ? c.units : [],
+        board: c.board && typeof c.board === "object" ? c.board : {},
+        notes: {
+          general: (c.notes && c.notes.general) || "",
+          early: (c.notes && c.notes.early) || "",
+          augments: (c.notes && c.notes.augments) || "",
+          items: (c.notes && c.notes.items) || "",
+          position: (c.notes && c.notes.position) || ""
+        }
+      }));
+      safeSet(KEYS.comps, comps);
+      if (data && data.imgSettings && typeof data.imgSettings === "object") {
+        imgSettings = {
+          preset: IMG_PRESETS[data.imgSettings.preset] ? data.imgSettings.preset : "center",
+          preferLolIcon: !!data.imgSettings.preferLolIcon,
+          overrides: data.imgSettings.overrides || {}
+        };
+        safeSet(KEYS.imgSettings, imgSettings);
+        syncImgSettingControls();
+      }
+      renderHome();
+      showToast(`${comps.length}件の構成を読み込みました`);
+    } catch (e) {
+      showToast("JSONの読み込みに失敗しました");
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* =========================================================
+   Team Planner Editor Modal
+   ========================================================= */
+function openNewComp() {
+  editingCompId = null;
+  draftComp = {
+    id: "comp_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+    name: "新規構成",
+    tier: "A",
+    fav: false,
+    updatedAt: Date.now(),
+    order: comps.length,
+    bonusTraits: [],
+    units: [],
+    board: {},
+    notes: { general: "", early: "", augments: "", items: "", position: "" }
+  };
+  openEditorCommon();
+}
+
+function openEditComp(id) {
+  const src = comps.find(x => x.id === id);
+  if (!src) return;
+  editingCompId = id;
+  draftComp = deepClone(src);
+  if (!draftComp.notes) draftComp.notes = { general: "", early: "", augments: "", items: "", position: "" };
+  if (!draftComp.board) draftComp.board = {};
+  if (!draftComp.bonusTraits) draftComp.bonusTraits = [];
+  openEditorCommon();
+}
+
+function openEditorCommon() {
+  inspectedUid = null;
+  activeSynergyFilter = null;
+  undoStack = [];
+  selectedBoardUid = draftComp.units[0]?.uid || null;
+  updateUndoBtn();
+  syncImgSettingControls();
+
+  document.getElementById("editCompName").value = draftComp.name || "";
+  document.getElementById("editCompTier").value = draftComp.tier || "A";
+  document.getElementById("editCompFavBtn").classList.toggle("active", !!draftComp.fav);
+  document.getElementById("noteGeneral").value = draftComp.notes.general || "";
+  document.getElementById("noteEarly").value = draftComp.notes.early || "";
+  document.getElementById("noteAugments").value = draftComp.notes.augments || "";
+  document.getElementById("noteItems").value = draftComp.notes.items || "";
+  document.getElementById("notePosition").value = draftComp.notes.position || "";
+  document.getElementById("traitDetailBox").classList.add("hidden");
+  document.getElementById("pickerSearch").value = "";
+  document.getElementById("pickerUnlockFilter").value = "ALL";
+  document.getElementById("itemSearch").value = "";
+
+  populateEditorTraitSelects();
+  renderChampionPicker();
+  renderRosterAndSynergies();
+  switchEditorTab("roster");
+  syncInspectorPlacement();
+  applyMobileRosterMode();
+
+  document.getElementById("compEditorModal").classList.remove("hidden");
+  document.getElementById("editCompName").oninput = (e) => {
+    document.getElementById("rosterCompTitle").textContent = e.target.value || "新規構成";
+  };
+}
+
+function closeCompEditor() {
+  document.getElementById("compEditorModal").classList.add("hidden");
+  const backdrop = document.getElementById("mobileInspBackdrop");
+  if (backdrop) backdrop.classList.add("hidden");
+  document.getElementById("unitInspector").classList.add("hidden");
+  draftComp = null;
+  inspectedUid = null;
+}
+
+function toggleEditorFav() {
+  if (!draftComp) return;
+  draftComp.fav = !draftComp.fav;
+  document.getElementById("editCompFavBtn").classList.toggle("active", !!draftComp.fav);
+}
+
+function saveCompEditor() {
+  if (!draftComp) return;
+  draftComp.name = document.getElementById("editCompName").value.trim() || "無題の構成";
+  draftComp.tier = document.getElementById("editCompTier").value || "A";
+  draftComp.updatedAt = Date.now();
+  draftComp.notes = {
+    general: document.getElementById("noteGeneral").value,
+    early: document.getElementById("noteEarly").value,
+    augments: document.getElementById("noteAugments").value,
+    items: document.getElementById("noteItems").value,
+    position: document.getElementById("notePosition").value
+  };
+  sortUnitsByCost(draftComp.units);
+
+  if (editingCompId) {
+    const idx = comps.findIndex(c => c.id === editingCompId);
+    if (idx >= 0) comps[idx] = deepClone(draftComp);
+  } else {
+    comps.unshift(deepClone(draftComp));
+  }
+  safeSet(KEYS.comps, comps);
+  closeCompEditor();
+  renderHome();
+  showToast("構成を保存しました");
+}
+
+function switchEditorTab(tab) {
+  ["roster", "board", "notes"].forEach(t => {
+    document.getElementById(`tabBtn-${t}`).classList.toggle("active", t === tab);
+    document.getElementById(`tabPanel-${t}`).classList.toggle("hidden", t !== tab);
+  });
+  if (tab !== "roster" && isMobileView()) {
+    inspectedUid = null;
+    document.getElementById("unitInspector").classList.add("hidden");
+  }
+  if (tab === "board") renderBoardTab();
+  syncInspectorBackdrop();
+}
+
+function populateEditorTraitSelects() {
+  const traitsSorted = master.traits.slice().sort((a, b) => a.name.localeCompare(b.name, "ja"));
+  document.getElementById("pickerTraitFilter").innerHTML =
+    `<option value="ALL">すべての特性</option>` +
+    traitsSorted.map(t => `<option value="${esc(t.name)}">${esc(t.name)} (${esc(t.category)})</option>`).join("");
+  document.getElementById("bonusTraitSelect").innerHTML =
+    traitsSorted.map(t => `<option value="${esc(t.name)}">${esc(t.name)}</option>`).join("");
+}
+
+/* Undo / Clear */
+function pushUndo() {
+  if (!draftComp) return;
+  undoStack.push(JSON.stringify({
+    units: draftComp.units,
+    bonusTraits: draftComp.bonusTraits,
+    board: draftComp.board
+  }));
+  if (undoStack.length > 30) undoStack.shift();
+  updateUndoBtn();
+}
+
+function updateUndoBtn() {
+  const btn = document.getElementById("undoBtn");
+  if (btn) btn.disabled = undoStack.length === 0;
+}
+
+function undoDraft() {
+  if (!draftComp || undoStack.length === 0) return;
+  const prev = JSON.parse(undoStack.pop());
+  draftComp.units = prev.units || [];
+  draftComp.bonusTraits = prev.bonusTraits || [];
+  draftComp.board = prev.board || {};
+  if (inspectedUid && !draftComp.units.some(u => u.uid === inspectedUid)) inspectedUid = null;
+  if (selectedBoardUid && !draftComp.units.some(u => u.uid === selectedBoardUid)) selectedBoardUid = null;
+  updateUndoBtn();
+  renderChampionPicker();
+  renderRosterAndSynergies();
+  if (!document.getElementById("tabPanel-board").classList.contains("hidden")) renderBoardTab();
+  showToast("1つ前の状態に戻しました");
+}
+
+function clearDraftUnits() {
+  if (!draftComp || (draftComp.units.length === 0 && draftComp.bonusTraits.length === 0)) return;
+  pushUndo();
+  draftComp.units = [];
+  draftComp.bonusTraits = [];
+  draftComp.board = {};
+  inspectedUid = null;
+  selectedBoardUid = null;
+  renderChampionPicker();
+  renderRosterAndSynergies();
+  if (!document.getElementById("tabPanel-board").classList.contains("hidden")) renderBoardTab();
+  showToast("編成をクリアしました（UNDOで戻せます）");
+}
+
+/* Synergy Bar */
+function toggleShowInactive() {
+  showInactiveTraits = !showInactiveTraits;
+  const btn = document.getElementById("toggleInactiveBtn");
+  btn.classList.toggle("btn-gold-outline", showInactiveTraits);
+  btn.textContent = showInactiveTraits ? "発動中のみ" : "未発動も表示";
+  renderSynergyBar();
+}
+
+function renderSynergyBar() {
+  if (!draftComp) return;
+  const all = computeSynergies(draftComp);
+  const shown = showInactiveTraits ? all : all.filter(s => s.style > 0);
+  const listEl = document.getElementById("synergyBarList");
+  if (shown.length === 0) {
+    listEl.innerHTML = `<span style="font-size:11px;color:var(--text-dim);">左のチャンピオンをクリックして追加するとシナジーが自動計算されます</span>`;
+  } else {
+    listEl.innerHTML = shown.map(s => {
+      const actCls = activeSynergyFilter === s.name ? "active-filter" : "";
+      return `<button type="button" class="trait-pill trait-style-${s.style} ${actCls}" onclick="onClickSynergyPill('${escJsAttr(s.name)}')">
+        <span>${esc(s.name)}</span>
+        <span class="t-cnt">${s.count}${s.isStarCount ? "★" : ""}/${s.nextBp}${s.isStarCount ? "★" : ""}</span>
+      </button>`;
+    }).join("");
+  }
+
+  document.getElementById("bonusTraitsList").innerHTML = (draftComp.bonusTraits || []).map((tn, idx) =>
+    `<button type="button" class="chip-toggle on" onclick="removeBonusTrait(${idx})" title="クリックで削除">+1 ${esc(tn)} ✕</button>`
+  ).join("");
+}
+
+function onPickerTraitFilterChange() {
+  const val = document.getElementById("pickerTraitFilter").value;
+  if (val !== activeSynergyFilter) {
+    activeSynergyFilter = null;
+    document.getElementById("traitDetailBox").classList.add("hidden");
+    renderSynergyBar();
+  }
+  renderChampionPicker();
+}
+
+function onClickSynergyPill(name) {
+  const t = master.traits.find(x => x.name === name);
+  const box = document.getElementById("traitDetailBox");
+  if (activeSynergyFilter === name) {
+    activeSynergyFilter = null;
+    document.getElementById("pickerTraitFilter").value = "ALL";
+    box.classList.add("hidden");
+  } else {
+    activeSynergyFilter = name;
+    document.getElementById("pickerTraitFilter").value = name;
+    if (t) {
+      const bps = (t.breakpoints || []).map(b => t.isStarCount ? `${b}★` : b).join(" / ");
+      box.classList.remove("hidden");
+      box.innerHTML = `<div><strong style="color:var(--gold);">${esc(t.name)}</strong> (${esc(t.category)}) [${esc(bps)}] — 左の選択リストを「${esc(t.name)}」で絞り込み中</div>
+        <button type="button" class="btn-ghost" style="padding:2px 6px;" onclick="onClickSynergyPill('${escJsAttr(t.name)}')">解除</button>`;
+    }
+  }
+  renderSynergyBar();
+  renderChampionPicker();
+}
+
+function addBonusTrait() {
+  if (!draftComp) return;
+  const val = document.getElementById("bonusTraitSelect").value;
+  if (!val) return;
+  pushUndo();
+  draftComp.bonusTraits.push(val);
+  renderSynergyBar();
+}
+
+function removeBonusTrait(idx) {
+  if (!draftComp) return;
+  pushUndo();
+  draftComp.bonusTraits.splice(idx, 1);
+  renderSynergyBar();
+}
+
+/* Left Pane: Champion Picker */
+function renderChampionPicker() {
+  if (!draftComp) return;
+  const groupMode = document.getElementById("pickerGroupMode").value;
+  const traitF = document.getElementById("pickerTraitFilter").value;
+  const unlockF = document.getElementById("pickerUnlockFilter").value;
+  const q = document.getElementById("pickerSearch").value.trim().toLowerCase();
+  const pickedSet = new Set((draftComp.units || []).map(u => u.champId));
+
+  const filtered = master.champions.filter(ch => {
+    if (traitF !== "ALL" && !(ch.traits || []).includes(traitF)) return false;
+    if (unlockF === "UNLOCK" && !ch.unlock) return false;
+    if (unlockF === "NORMAL" && !!ch.unlock) return false;
+    if (q && !ch.name.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  const scroll = document.getElementById("pickerScroll");
+  if (filtered.length === 0) {
+    scroll.innerHTML = `<div style="text-align:center;color:var(--text-dim);padding:24px;font-size:12px;">該当するチャンピオンがいません</div>`;
+    return;
+  }
+
+  const groups = [];
+  if (groupMode === "cost") {
+    [1, 2, 3, 4, 5, 7].forEach(cost => {
+      const list = filtered.filter(c => costNum(c.cost) === cost).sort((a, b) => a.name.localeCompare(b.name, "ja"));
+      if (list.length) groups.push({ title: `${cost} コスト`, champs: list });
+    });
+  } else {
+    const trList = master.traits.filter(t => {
+      if (groupMode === "origin") return t.category === "オリジン";
+      if (groupMode === "class") return t.category === "クラス";
+      return true;
+    });
+    trList.forEach(t => {
+      const list = filtered.filter(c => (c.traits || []).includes(t.name))
+        .sort((a, b) => a.cost - b.cost || a.name.localeCompare(b.name, "ja"));
+      if (list.length) groups.push({ title: `${t.name} (${t.category})`, champs: list });
+    });
+  }
+
+  scroll.innerHTML = groups.map(g => `
+    <div>
+      <div class="picker-group-head">
+        <span>${esc(g.title)}</span>
+        <span style="font-size:10px;color:var(--text-muted);">${g.champs.length}体</span>
+      </div>
+      <div class="picker-grid">
+        ${g.champs.map(ch => {
+          const picked = pickedSet.has(ch.id);
+          const tip = `${ch.name} (${ch.cost}コスト / ${(ch.traits || []).join(", ")})${picked ? "\nクリックで選択 / ダブルクリックで構成から削除" : "\nクリックで構成に追加"}${ch.unlock ? "\n🔓 解除: " + ch.unlock : ""}`;
+          return `<button type="button" class="picker-tile cost-border-${costNum(ch.cost)} ${picked ? 'picked' : ''}"
+            title="${esc(tip)}"
+            onclick="if(!isRecentTouch())onPickerChampClick('${esc(ch.id)}')"
+            ondblclick="event.preventDefault();if(!isRecentTouch())onPickerChampDblClick('${esc(ch.id)}')"
+            ontouchstart="recordTouchStart(event)"
+            ontouchmove="recordTouchMove(event)"
+            ontouchend="handlePickerTouchEnd(event,'${esc(ch.id)}',${picked ? 'true' : 'false'})">
+            ${picked ? '<span class="picker-check">✓</span>' : ''}
+            ${ch.unlock ? '<span class="picker-unlock">🔓</span>' : ''}
+            ${renderAvatarHtml(ch, 48)}
+            <span class="picker-tile-name">${esc(ch.name)}</span>
+            <span class="picker-tile-traits">${esc((ch.traits || []).slice(0, 2).join("・"))}</span>
+          </button>`;
+        }).join("")}
+      </div>
+    </div>
+  `).join("");
+}
+
+function onPickerChampClick(champId) {
+  if (!draftComp) return;
+  const existing = draftComp.units.find(u => u.champId === champId);
+  if (existing) {
+    inspectedUid = existing.uid;
+    renderRosterAndSynergies();
+    return;
+  }
+  const ch = master.champions.find(c => c.id === champId);
+  if (!ch) return;
+  pushUndo();
+  const uid = "u_" + Date.now() + "_" + Math.floor(Math.random() * 9999);
+  draftComp.units.push({ uid, champId: ch.id, stars: 2, carry: false, items: [] });
+  sortUnitsByCost(draftComp.units);
+  // スマホでは連続でピックしやすいようにインスペクターシートを自動オープンしない
+  if (!isMobileView()) inspectedUid = uid;
+  renderChampionPicker();
+  renderRosterAndSynergies();
+}
+
+function onPickerChampDblClick(champId) {
+  if (!draftComp) return;
+  const existing = draftComp.units.find(u => u.champId === champId);
+  if (!existing) return;
+  removeUnitByUid(existing.uid);
+}
+
+function toggleChampPick(champId) {
+  if (!draftComp) return;
+  const idx = draftComp.units.findIndex(u => u.champId === champId);
+  if (idx >= 0) {
+    pushUndo();
+    const removed = draftComp.units[idx];
+    draftComp.units.splice(idx, 1);
+    Object.keys(draftComp.board || {}).forEach(k => {
+      if (draftComp.board[k] === removed.uid) delete draftComp.board[k];
+    });
+    if (inspectedUid === removed.uid) inspectedUid = null;
+  } else {
+    const ch = master.champions.find(c => c.id === champId);
+    if (!ch) return;
+    pushUndo();
+    const uid = "u_" + Date.now() + "_" + Math.floor(Math.random() * 9999);
+    draftComp.units.push({ uid, champId: ch.id, stars: 2, carry: false, items: [] });
+    sortUnitsByCost(draftComp.units);
+    inspectedUid = uid;
+  }
+  renderChampionPicker();
+  renderRosterAndSynergies();
+}
+
+/* Right Pane: Compact Square Icon Grid (~64px) */
+function renderRosterAndSynergies() {
+  if (!draftComp) return;
+  sortUnitsByCost(draftComp.units);
+
+  const cMap = new Map(master.champions.map(c => [c.id, c]));
+  const iMap = new Map(master.items.map(i => [i.id, i]));
+  const usedSlots = getTeamSlots(draftComp.units);
+
+  document.getElementById("rosterCompTitle").textContent = document.getElementById("editCompName").value || draftComp.name || "新規構成";
+  document.getElementById("rosterSlotBadge").textContent = `選択中: ${usedSlots} / 10枠`;
+
+  const grid = document.getElementById("rosterGrid");
+  let html = "";
+
+  draftComp.units.forEach(u => {
+    const ch = cMap.get(u.champId) || { name: "?", cost: 1, traits: [] };
+    const selected = inspectedUid === u.uid;
+    const itemBadges = (u.items || []).slice(0, 3).map(id => {
+      const it = iMap.get(id);
+      if (!it) return "";
+      const inner = it.icon
+        ? `<img src="${esc(it.icon)}" alt="${esc(it.name)}" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline';"><span style="display:none;">${esc((it.name || "?").slice(0, 1))}</span>`
+        : `<span>${esc((it.name || "?").slice(0, 1))}</span>`;
+      return `<span class="item-mini" title="${esc(it.name)}">${inner}</span>`;
+    }).join("");
+
+    html += `<div class="compact-unit-tile ${selected ? 'selected' : ''}"
+      onclick="if(!isRecentTouch())selectInspectUnit('${esc(u.uid)}')"
+      ondblclick="event.stopPropagation();if(!isRecentTouch())removeUnitByUid('${esc(u.uid)}')"
+      ontouchstart="recordTouchStart(event)"
+      ontouchmove="recordTouchMove(event)"
+      ontouchend="handleRosterTouchEnd(event,'${esc(u.uid)}')"
+      title="${esc(ch.name)} (${ch.cost}コスト) — クリックで編集 / ダブルクリックで構成から削除">
+      <div class="compact-portrait-wrap">
+        ${renderAvatarHtml(ch, 64)}
+        <div class="compact-tl-badge">
+          ${u.carry ? '<span class="compact-badge-pill">👑</span>' : ''}
+          ${ch.unlock ? '<span class="compact-badge-pill">🔓</span>' : ''}
+          ${ch.slots === 2 ? '<span class="compact-badge-pill" style="color:#f0abfc;">2枠</span>' : ''}
+        </div>
+        <span class="compact-star-badge ${u.stars === 3 ? 's3' : ''}">★${u.stars || 2}</span>
+        <button type="button" class="compact-remove-btn" title="外す" onclick="event.stopPropagation();removeUnitByUid('${esc(u.uid)}');">×</button>
+      </div>
+      <span class="compact-unit-name">${esc(ch.name)}</span>
+      <div class="compact-unit-items">${itemBadges}</div>
+    </div>`;
+  });
+
+  const emptyCount = Math.max(0, 10 - usedSlots);
+  for (let i = 0; i < emptyCount; i++) {
+    html += `<div class="compact-empty-tile" title="空き枠">+</div>`;
+  }
+  grid.innerHTML = html;
+
+  renderSynergyBar();
+  renderInspector();
+}
+
+function selectInspectUnit(uid) {
+  inspectedUid = (inspectedUid === uid) ? null : uid;
+  renderRosterAndSynergies();
+}
+
+function closeInspector() {
+  inspectedUid = null;
+  renderRosterAndSynergies();
+}
+
+function removeUnitByUid(uid) {
+  if (!draftComp) return;
+  const target = draftComp.units.find(u => u.uid === uid);
+  if (!target) return;
+  const ch = master.champions.find(c => c.id === target.champId);
+  const name = ch ? ch.name : "チャンピオン";
+
+  pushUndo();
+  draftComp.units = draftComp.units.filter(u => u.uid !== uid);
+  Object.keys(draftComp.board || {}).forEach(k => {
+    if (draftComp.board[k] === uid) delete draftComp.board[k];
+  });
+  if (inspectedUid === uid) inspectedUid = null;
+  if (selectedBoardUid === uid) selectedBoardUid = null;
+
+  renderChampionPicker();
+  renderRosterAndSynergies();
+  if (!document.getElementById("tabPanel-board").classList.contains("hidden")) renderBoardTab();
+  showToast(`${name} を構成から外しました`, undoDraft);
+}
+
+/* Unit Inspector */
+function renderInspector() {
+  const box = document.getElementById("unitInspector");
+  if (!draftComp || !inspectedUid) {
+    box.classList.add("hidden");
+    syncInspectorBackdrop();
+    return;
+  }
+  const u = draftComp.units.find(x => x.uid === inspectedUid);
+  if (!u) {
+    box.classList.add("hidden");
+    syncInspectorBackdrop();
+    return;
+  }
+  const ch = master.champions.find(c => c.id === u.champId);
+  if (!ch) {
+    box.classList.add("hidden");
+    syncInspectorBackdrop();
+    return;
+  }
+
+  box.classList.remove("hidden");
+  syncInspectorBackdrop();
+  document.getElementById("inspAvatar").innerHTML = renderAvatarHtml(ch, 54);
+  document.getElementById("inspName").textContent = `${ch.name} (${ch.cost}コスト${ch.slots === 2 ? '・2枠占有' : ''})`;
+  document.getElementById("inspTraits").textContent = (ch.traits || []).join(" / ");
+
+  const unlockEl = document.getElementById("inspUnlock");
+  if (ch.unlock) {
+    unlockEl.classList.remove("hidden");
+    unlockEl.textContent = `🔓 解除条件: ${ch.unlock}`;
+  } else {
+    unlockEl.classList.add("hidden");
+  }
+
+  [1, 2, 3].forEach(s => {
+    document.getElementById(`inspStar${s}`).classList.toggle("active", (u.stars || 2) === s);
+  });
+  document.getElementById("inspCarryBtn").classList.toggle("btn-gold-outline", !!u.carry);
+
+  const pos = getChampImgPos(ch);
+  document.getElementById("inspPosX").value = pos.x;
+  document.getElementById("inspPosY").value = pos.y;
+  document.getElementById("inspPosXLabel").textContent = `横 ${pos.x}%`;
+  document.getElementById("inspPosYLabel").textContent = `縦 ${pos.y}%`;
+  document.getElementById("inspPosFit").value = pos.fit;
+
+  const iMap = new Map(master.items.map(i => [i.id, i]));
+  document.getElementById("inspEquipped").innerHTML = (u.items || []).map((id, idx) => {
+    const it = iMap.get(id) || { name: id };
+    return `<button type="button" class="chip-toggle on" onclick="removeInspItem(${idx})">${esc(it.name)} ✕</button>`;
+  }).join("") || `<span style="font-size:11px;color:var(--text-dim);">未装備</span>`;
+
+  renderItemPicker();
+}
+
+function updateInspImgPos() {
+  if (!draftComp || !inspectedUid) return;
+  const u = draftComp.units.find(x => x.uid === inspectedUid);
+  if (!u) return;
+  const ch = master.champions.find(c => c.id === u.champId);
+  if (!ch) return;
+
+  const x = Number(document.getElementById("inspPosX").value);
+  const y = Number(document.getElementById("inspPosY").value);
+  const fit = document.getElementById("inspPosFit").value === "contain" ? "contain" : "cover";
+
+  document.getElementById("inspPosXLabel").textContent = `横 ${x}%`;
+  document.getElementById("inspPosYLabel").textContent = `縦 ${y}%`;
+
+  imgSettings.overrides[ch.id] = { x, y, fit };
+  safeSet(KEYS.imgSettings, imgSettings);
+
+  document.getElementById("inspAvatar").innerHTML = renderAvatarHtml(ch, 54);
+  renderChampionPicker();
+  renderRosterAndSynergies();
+  renderHome();
+}
+
+function resetInspImgPos() {
+  if (!draftComp || !inspectedUid) return;
+  const u = draftComp.units.find(x => x.uid === inspectedUid);
+  if (!u) return;
+  delete imgSettings.overrides[u.champId];
+  safeSet(KEYS.imgSettings, imgSettings);
+  renderChampionPicker();
+  renderRosterAndSynergies();
+  renderHome();
+  showToast("画像位置を中央(50%/50%)に戻しました");
+}
+
+function setInspStar(star) {
+  if (!draftComp || !inspectedUid) return;
+  const u = draftComp.units.find(x => x.uid === inspectedUid);
+  if (!u) return;
+  pushUndo();
+  u.stars = star;
+  renderRosterAndSynergies();
+}
+
+function toggleInspCarry() {
+  if (!draftComp || !inspectedUid) return;
+  const u = draftComp.units.find(x => x.uid === inspectedUid);
+  if (!u) return;
+  pushUndo();
+  u.carry = !u.carry;
+  renderRosterAndSynergies();
+}
+
+function removeInspUnit() {
+  if (!inspectedUid) return;
+  removeUnitByUid(inspectedUid);
+}
+
+function renderItemPicker() {
+  const q = document.getElementById("itemSearch").value.trim().toLowerCase();
+  const list = master.items.filter(i => !q || i.name.toLowerCase().includes(q)).slice(0, 60);
+  document.getElementById("itemPickerList").innerHTML = list.map(it => {
+    const icon = it.icon ? `<img src="${esc(it.icon)}" alt="" style="width:16px;height:16px;border-radius:3px;">` : "";
+    return `<button type="button" class="item-pick-btn" onclick="addInspItem('${esc(it.id)}')">${icon}<span>${esc(it.name)}</span></button>`;
+  }).join("");
+}
+
+function addInspItem(itemId) {
+  if (!draftComp || !inspectedUid) return;
+  const u = draftComp.units.find(x => x.uid === inspectedUid);
+  if (!u) return;
+  if (!Array.isArray(u.items)) u.items = [];
+  if (u.items.length >= 3) { showToast("アイテムは最大3つまでです"); return; }
+  pushUndo();
+  u.items.push(itemId);
+  renderRosterAndSynergies();
+}
+
+function removeInspItem(idx) {
+  if (!draftComp || !inspectedUid) return;
+  const u = draftComp.units.find(x => x.uid === inspectedUid);
+  if (!u) return;
+  pushUndo();
+  u.items.splice(idx, 1);
+  renderRosterAndSynergies();
+}
+
+/* =========================================================
+   4x7 Hex Board
+   ========================================================= */
+function renderBoardTab() {
+  if (!draftComp) return;
+  const cMap = new Map(master.champions.map(c => [c.id, c]));
+  const placedUids = new Set(Object.values(draftComp.board || {}));
+  const benchUnits = sortUnitsByCost(draftComp.units.filter(u => !placedUids.has(u.uid)));
+
+  const benchEl = document.getElementById("boardBench");
+  if (draftComp.units.length === 0) {
+    benchEl.innerHTML = `<span style="font-size:12px;color:var(--text-dim);">先に「チームプランナー」タブでチャンピオンを選択してください</span>`;
+  } else if (benchUnits.length === 0) {
+    benchEl.innerHTML = `<span style="font-size:12px;color:var(--ok);font-weight:700;">✓ すべてのメンバーがボードに配置されています</span>`;
+  } else {
+    benchEl.innerHTML = `<span style="font-size:11px;font-weight:800;color:var(--text-muted);">未配置:</span>` +
+      benchUnits.map(u => {
+        const ch = cMap.get(u.champId) || { name: "?", cost: 1 };
+        const sel = selectedBoardUid === u.uid;
+        return `<button type="button" class="bench-unit-btn cost-border-${costNum(ch.cost)} ${sel ? 'selected' : ''}"
+          draggable="true" ondragstart="draggedBoardUid='${esc(u.uid)}'"
+          onclick="selectedBoardUid='${esc(u.uid)}';renderBoardTab();">
+          ${renderAvatarHtml(ch, 26)}
+          <span>${esc(ch.name)}</span>
+        </button>`;
+      }).join("");
+  }
+
+  const outer = document.getElementById("hexBoardOuter");
+  let rowsHtml = "";
+  for (let r = 0; r < 4; r++) {
+    rowsHtml += `<div class="hex-row ${r % 2 === 1 ? 'odd' : ''}">`;
+    for (let c = 0; c < 7; c++) {
+      const key = `${r}_${c}`;
+      const uid = draftComp.board[key];
+      const u = uid ? draftComp.units.find(x => x.uid === uid) : null;
+      const ch = u ? cMap.get(u.champId) : null;
+      if (u && ch) {
+        const cn = costNum(ch.cost);
+        const { primary, fallback } = getChampImgUrls(ch);
+        const imgStyle = getChampImgStyle(ch);
+        const fbAttr = fallback ? ` data-fb-src="${esc(fallback)}"` : "";
+        const hexOnErr = `if(this.dataset.fbSrc&&!this.dataset.fb){this.dataset.fb='1';this.src=this.dataset.fbSrc;}else{this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline';}`;
+        const art = primary
+          ? `<img src="${esc(primary)}" alt="${esc(ch.name)}" style="${imgStyle}"${fbAttr} onerror="${hexOnErr}"><span style="display:none;font-weight:900;font-size:15px;color:#fff;">${esc(ch.name.slice(0, 2))}</span>`
+          : `<span style="font-weight:900;font-size:15px;color:#fff;">${esc(ch.name.slice(0, 2))}</span>`;
+        rowsHtml += `<div class="hex-cell c${cn}" draggable="true"
+          ondragstart="draggedBoardUid='${esc(u.uid)}'"
+          ondragover="event.preventDefault();this.classList.add('drag-over')"
+          ondragleave="this.classList.remove('drag-over')"
+          ondrop="onHexDrop(event,'${key}')"
+          onclick="onHexClick('${key}')"
+          ondblclick="event.stopPropagation();removeFromHex('${key}')"
+          oncontextmenu="event.preventDefault();removeFromHex('${key}')"
+          title="${esc(ch.name)} — ダブルクリック/右クリックで盤面から外す">
+          <div class="hex-inner">
+            ${art}
+            <span class="hex-top-badge">${u.carry ? '👑' : ''}★${u.stars || 2}</span>
+            <span class="hex-label">${esc(ch.name)}</span>
+          </div>
+        </div>`;
+      } else {
+        rowsHtml += `<div class="hex-cell"
+          ondragover="event.preventDefault();this.classList.add('drag-over')"
+          ondragleave="this.classList.remove('drag-over')"
+          ondrop="onHexDrop(event,'${key}')"
+          onclick="onHexClick('${key}')">
+          <div class="hex-inner"></div>
+        </div>`;
+      }
+    }
+    rowsHtml += `</div>`;
+  }
+  outer.innerHTML = rowsHtml;
+}
+
+function onHexClick(key) {
+  if (!draftComp) return;
+  const existingUid = draftComp.board[key];
+  if (selectedBoardUid && existingUid !== selectedBoardUid) {
+    pushUndo();
+    Object.keys(draftComp.board).forEach(k => {
+      if (draftComp.board[k] === selectedBoardUid) delete draftComp.board[k];
+    });
+    draftComp.board[key] = selectedBoardUid;
+    selectedBoardUid = null;
+    renderBoardTab();
+  } else if (existingUid) {
+    removeFromHex(key);
+  }
+}
+
+function onHexDrop(ev, key) {
+  ev.preventDefault();
+  ev.currentTarget.classList.remove("drag-over");
+  if (!draftComp || !draggedBoardUid) return;
+  pushUndo();
+  const prevKey = Object.keys(draftComp.board).find(k => draftComp.board[k] === draggedBoardUid);
+  const targetUid = draftComp.board[key];
+  if (prevKey) delete draftComp.board[prevKey];
+  if (targetUid && prevKey) draftComp.board[prevKey] = targetUid;
+  draftComp.board[key] = draggedBoardUid;
+  draggedBoardUid = null;
+  renderBoardTab();
+}
+
+function removeFromHex(key) {
+  if (!draftComp || !draftComp.board[key]) return;
+  pushUndo();
+  delete draftComp.board[key];
+  renderBoardTab();
+}
+
+function clearBoard() {
+  if (!draftComp) return;
+  pushUndo();
+  draftComp.board = {};
+  renderBoardTab();
+  showToast("配置をすべて解除しました");
+}
+
+/* =========================================================
+   Riot Data Dragon Sync
+   ========================================================= */
+function openDataDragonModal() {
+  syncImgSettingControls();
+  document.getElementById("ddModal").classList.remove("hidden");
+  document.getElementById("ddProgressFill").style.width = "0%";
+  document.getElementById("ddStatusText").textContent = ddCache.version
+    ? `現在のキャッシュ: ${ddCache.version}（再同期可能）`
+    : "ボタンを押すとRiot公式CDNから最新データを取得します";
+}
+
+function closeDataDragonModal() {
+  document.getElementById("ddModal").classList.add("hidden");
+}
+
+function clearDataDragonCache() {
+  ddCache = { version: "", champIcons: {}, traitIcons: {}, items: [] };
+  safeSet(KEYS.dd, ddCache);
+  master.champions.forEach(c => { delete c.icon; });
+  master.traits.forEach(t => { delete t.icon; });
+  master.items = deepClone(DEFAULT_ITEMS);
+  if (safeGet(KEYS.master, null)) {
+    safeSet(KEYS.master, { champions: master.champions, traits: master.traits });
+  }
+  updateHeaderMeta();
+  renderHome();
+  if (draftComp) {
+    renderChampionPicker();
+    renderRosterAndSynergies();
+    if (!document.getElementById("tabPanel-board").classList.contains("hidden")) renderBoardTab();
+  }
+  document.getElementById("ddStatusText").textContent = "キャッシュを削除しました";
+  showToast("Data Dragonキャッシュを削除しました");
+}
+
+async function syncDataDragon() {
+  const btn = document.getElementById("ddStartBtn");
+  const fill = document.getElementById("ddProgressFill");
+  const status = document.getElementById("ddStatusText");
+  btn.disabled = true;
+
+  try {
+    status.textContent = "最新バージョン情報を取得中...";
+    fill.style.width = "15%";
+    const verRes = await fetch("https://ddragon.leagueoflegends.com/api/versions.json");
+    if (!verRes.ok) throw new Error("versions.json の取得に失敗しました");
+    const versions = await verRes.json();
+    const latest = versions[0];
+
+    status.textContent = `Patch ${latest} のチャンピオン・特性・アイテムを取得中...`;
+    fill.style.width = "45%";
+    const base = `https://ddragon.leagueoflegends.com/cdn/${latest}/data/ja_JP`;
+    const [champRes, traitRes, itemRes] = await Promise.all([
+      fetch(`${base}/tft-champion.json`),
+      fetch(`${base}/tft-trait.json`),
+      fetch(`${base}/tft-item.json`)
+    ]);
+    if (!champRes.ok || !traitRes.ok || !itemRes.ok) {
+      throw new Error("Data Dragon JSONの取得に失敗しました");
+    }
+
+    const [champJson, traitJson, itemJson] = await Promise.all([
+      champRes.json(), traitRes.json(), itemRes.json()
+    ]);
+
+    fill.style.width = "80%";
+    const isSet19Entry = (rawId, imgFile) =>
+      /(?:^|[^0-9])19(?:[^0-9]|$)/.test(String(rawId || "")) ||
+      /(?:^|[^0-9])19(?:[^0-9]|$)/.test(String(imgFile || ""));
+
+    const champIcons = {};
+    const champSet19 = new Set();
+    Object.entries(champJson.data || {}).forEach(([key, c]) => {
+      if (c && c.name && c.image && c.image.full) {
+        const url = `https://ddragon.leagueoflegends.com/cdn/${latest}/img/tft-champion/${c.image.full}`;
+        const rawId = String(c.id || key || "");
+        const s19 = isSet19Entry(rawId, c.image.full);
+        const jKey = normName(c.name);
+        if (!champIcons[jKey] || (s19 && !champSet19.has(jKey))) {
+          champIcons[jKey] = url;
+          if (s19) champSet19.add(jKey);
+        }
+        if (rawId) {
+          const idTail = rawId.split("_").pop();
+          [idTail, idTail.replace(/\d+$/, "")].forEach(cand => {
+            const k = normName(cand);
+            if (k && (!champIcons[k] || (s19 && !champSet19.has(k)))) {
+              champIcons[k] = url;
+              if (s19) champSet19.add(k);
+            }
+          });
+        }
+      }
+    });
+
+    const traitIcons = {};
+    const traitSet19 = new Set();
+    Object.entries(traitJson.data || {}).forEach(([key, t]) => {
+      if (t && t.name && t.image && t.image.full) {
+        const rawId = String(t.id || key || "");
+        const s19 = isSet19Entry(rawId, t.image.full);
+        const k = normName(t.name);
+        if (!traitIcons[k] || (s19 && !traitSet19.has(k))) {
+          traitIcons[k] = `https://ddragon.leagueoflegends.com/cdn/${latest}/img/tft-trait/${t.image.full}`;
+          if (s19) traitSet19.add(k);
+        }
+      }
+    });
+
+    const items = [];
+    const seenItem = new Set();
+    Object.entries(itemJson.data || {}).forEach(([key, it]) => {
+      const itemId = (it && it.id) ? it.id : key;
+      if (it && it.name && itemId && it.image && it.image.full && !seenItem.has(it.name)) {
+        seenItem.add(it.name);
+        items.push({
+          id: itemId,
+          name: it.name,
+          icon: `https://ddragon.leagueoflegends.com/cdn/${latest}/img/tft-item/${it.image.full}`
+        });
+      }
+    });
+
+    ddCache = { version: latest, champIcons, traitIcons, items };
+    safeSet(KEYS.dd, ddCache);
+    applyIconsFromCache();
+    updateHeaderMeta();
+    renderHome();
+    if (draftComp) {
+      renderChampionPicker();
+      renderRosterAndSynergies();
+      if (!document.getElementById("tabPanel-board").classList.contains("hidden")) renderBoardTab();
+    }
+
+    let matched = 0;
+    master.champions.forEach(c => { if (c.icon) matched++; });
+    fill.style.width = "100%";
+    status.textContent = `完了！Patch ${latest}（アイコン紐付け: ${matched}/${master.champions.length}体・アイテム${items.length}種）`;
+    showToast(`Data Dragon ${latest} を同期しました`);
+  } catch (e) {
+    fill.style.width = "0%";
+    status.textContent = `同期できませんでした（${e.message || "ネットワーク制限"}）。内蔵データで引き続き利用できます。`;
+    showToast("Data Dragon同期に失敗しました");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+/* =========================================================
+   Master Editor / Synergy Override Modal
+   ========================================================= */
+function openMasterModal() {
+  document.getElementById("masterModal").classList.remove("hidden");
+  switchMasterTab("champs");
+}
+
+function closeMasterModal() {
+  document.getElementById("masterModal").classList.add("hidden");
+  safeSet(KEYS.master, { champions: master.champions, traits: master.traits });
+  safeSet(KEYS.imgSettings, imgSettings);
+  updateHeaderMeta();
+  renderHome();
+  if (draftComp) {
+    populateEditorTraitSelects();
+    renderChampionPicker();
+    renderRosterAndSynergies();
+  }
+}
+
+function switchMasterTab(tab) {
+  ["champs", "traits", "bulk"].forEach(t => {
+    document.getElementById(`mtabBtn-${t}`).classList.toggle("active", t === tab);
+    document.getElementById(`mtabPanel-${t}`).classList.toggle("hidden", t !== tab);
+  });
+  if (tab === "champs") renderMasterChamps();
+  if (tab === "traits") renderMasterTraits();
+}
+
+function renderMasterChamps() {
+  const q = document.getElementById("masterChampSearch").value.trim().toLowerCase();
+  const list = master.champions
+    .filter(c => !q || c.name.toLowerCase().includes(q))
+    .sort((a, b) => a.cost - b.cost || a.name.localeCompare(b.name, "ja"));
+
+  document.getElementById("masterChampsList").innerHTML = list.map(ch => {
+    const pos = getChampImgPos(ch);
+    const chips = master.traits.map(t => {
+      const on = (ch.traits || []).includes(t.name);
+      return `<button type="button" class="chip-toggle ${on ? 'on' : ''}" onclick="toggleMasterChampTrait('${escJsAttr(ch.id)}','${escJsAttr(t.name)}')">${esc(t.name)}</button>`;
+    }).join("");
+    return `<div class="master-row">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div id="m_av_${esc(ch.id)}">${renderAvatarHtml(ch, 40)}</div>
+          <strong style="color:var(--gold-light);">${esc(ch.name)}</strong>
+          <select onchange="updateMasterChampCost('${esc(ch.id)}', this.value)" style="padding:2px 6px;font-size:11px;">
+            ${[1, 2, 3, 4, 5, 7].map(c => `<option value="${c}" ${Number(ch.cost) === c ? 'selected' : ''}>${c}コスト</option>`).join("")}
+          </select>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;">
+          <span>X:<input type="range" min="0" max="100" value="${pos.x}" style="width:60px;" oninput="updateMasterImgPos('${esc(ch.id)}', this.value, null, null)"></span>
+          <span>Y:<input type="range" min="0" max="100" value="${pos.y}" style="width:60px;" oninput="updateMasterImgPos('${esc(ch.id)}', null, this.value, null)"></span>
+          <select style="font-size:10px;padding:2px;" onchange="updateMasterImgPos('${esc(ch.id)}', null, null, this.value)">
+            <option value="cover" ${pos.fit === 'cover' ? 'selected' : ''}>cover</option>
+            <option value="contain" ${pos.fit === 'contain' ? 'selected' : ''}>contain</option>
+          </select>
+          <button type="button" class="btn-ghost" style="padding:2px 6px;font-size:10px;" onclick="resetMasterImgPos('${esc(ch.id)}')">中央</button>
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px;">${chips}</div>
+    </div>`;
+  }).join("");
+}
+
+function updateMasterImgPos(champId, xVal, yVal, fitVal) {
+  const ch = master.champions.find(c => c.id === champId);
+  if (!ch) return;
+  const cur = getChampImgPos(ch);
+  imgSettings.overrides[champId] = {
+    x: xVal !== null ? Number(xVal) : cur.x,
+    y: yVal !== null ? Number(yVal) : cur.y,
+    fit: fitVal !== null ? fitVal : cur.fit
+  };
+  safeSet(KEYS.imgSettings, imgSettings);
+  const el = document.getElementById(`m_av_${champId}`);
+  if (el) el.innerHTML = renderAvatarHtml(ch, 40);
+}
+
+function resetMasterImgPos(champId) {
+  delete imgSettings.overrides[champId];
+  safeSet(KEYS.imgSettings, imgSettings);
+  renderMasterChamps();
+}
+
+function toggleMasterChampTrait(champId, traitName) {
+  const ch = master.champions.find(c => c.id === champId);
+  if (!ch) return;
+  if (!Array.isArray(ch.traits)) ch.traits = [];
+  const i = ch.traits.indexOf(traitName);
+  if (i >= 0) ch.traits.splice(i, 1);
+  else ch.traits.push(traitName);
+  safeSet(KEYS.master, { champions: master.champions, traits: master.traits });
+  renderMasterChamps();
+}
+
+function updateMasterChampCost(champId, val) {
+  const ch = master.champions.find(c => c.id === champId);
+  if (!ch) return;
+  ch.cost = Number(val) || 1;
+  safeSet(KEYS.master, { champions: master.champions, traits: master.traits });
+}
+
+function addNewMasterChamp() {
+  const name = "新チャンピオン" + (master.champions.length + 1);
+  master.champions.unshift({ id: "c_custom_" + Date.now(), name, cost: 1, traits: [] });
+  safeSet(KEYS.master, { champions: master.champions, traits: master.traits });
+  renderMasterChamps();
+  showToast("チャンピオンを追加しました");
+}
+
+function renderMasterTraits() {
+  const q = document.getElementById("masterTraitSearch").value.trim().toLowerCase();
+  const list = master.traits.filter(t => !q || t.name.toLowerCase().includes(q));
+  document.getElementById("masterTraitsList").innerHTML = list.map(t => `
+    <div class="master-row" style="flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;">
+      <strong style="min-width:130px;color:var(--gold-light);">${esc(t.name)}</strong>
+      <select onchange="updateMasterTraitCat('${escJsAttr(t.name)}', this.value)" style="font-size:11px;padding:3px 6px;">
+        <option value="オリジン" ${t.category === 'オリジン' ? 'selected' : ''}>オリジン</option>
+        <option value="クラス" ${t.category === 'クラス' ? 'selected' : ''}>クラス</option>
+        <option value="固有" ${t.category === '固有' ? 'selected' : ''}>固有</option>
+      </select>
+      <input type="text" value="${esc((t.breakpoints || []).join('/'))}" placeholder="例: 2/4/6"
+        onchange="updateMasterTraitBp('${escJsAttr(t.name)}', this.value)" style="width:120px;font-size:11px;padding:3px 7px;">
+      <button type="button" class="chip-toggle ${t.isStarCount ? 'on' : ''}"
+        onclick="toggleMasterTraitStarMode('${escJsAttr(t.name)}')">★合計計算(K/DA型)</button>
+    </div>
+  `).join("");
+}
+
+function updateMasterTraitCat(name, val) {
+  const t = master.traits.find(x => x.name === name);
+  if (!t) return;
+  t.category = val;
+  safeSet(KEYS.master, { champions: master.champions, traits: master.traits });
+}
+
+function updateMasterTraitBp(name, val) {
+  const t = master.traits.find(x => x.name === name);
+  if (!t) return;
+  const nums = String(val).split(/[\/,\s]+/).map(Number).filter(n => n > 0).sort((a, b) => a - b);
+  if (nums.length) t.breakpoints = nums;
+  safeSet(KEYS.master, { champions: master.champions, traits: master.traits });
+}
+
+function toggleMasterTraitStarMode(name) {
+  const t = master.traits.find(x => x.name === name);
+  if (!t) return;
+  t.isStarCount = !t.isStarCount;
+  safeSet(KEYS.master, { champions: master.champions, traits: master.traits });
+  renderMasterTraits();
+}
+
+function addNewMasterTrait() {
+  const name = "新特性" + (master.traits.length + 1);
+  master.traits.push({ name, category: "オリジン", breakpoints: [2, 4], isStarCount: false });
+  safeSet(KEYS.master, { champions: master.champions, traits: master.traits });
+  renderMasterTraits();
+  showToast("特性を追加しました");
+}
+
+function applyBulkOverride() {
+  const text = document.getElementById("bulkOverrideText").value;
+  const lines = text.split(/\r?\n/);
+  let updated = 0;
+  lines.forEach(line => {
+    const trimmed = line.trim();
+    if (!trimmed) return;
+    const parts = trimmed.split(/[,、]/).map(s => s.trim()).filter(Boolean);
+    if (parts.length < 2) return;
+    const name = parts[0];
+    const cost = Number(parts[1]) || 1;
+    const traits = parts.slice(2);
+    const existing = master.champions.find(c => normName(c.name) === normName(name));
+    if (existing) {
+      existing.cost = cost;
+      existing.traits = traits;
+    } else {
+      master.champions.push({ id: "c_bulk_" + Date.now() + "_" + updated, name, cost, traits });
+    }
+    updated++;
+  });
+  safeSet(KEYS.master, { champions: master.champions, traits: master.traits });
+  showToast(`${updated}件を一括取込しました`);
+}
+
+function resetMasterToDefault() {
+  master = {
+    champions: deepClone(DEFAULT_CHAMPIONS),
+    traits: deepClone(DEFAULT_TRAITS),
+    items: ddCache.items.length ? ddCache.items : deepClone(DEFAULT_ITEMS)
+  };
+  applyIconsFromCache();
+  safeSet(KEYS.master, { champions: master.champions, traits: master.traits });
+  renderMasterChamps();
+  renderMasterTraits();
+  showToast("Set 19 内蔵デフォルトに戻しました");
+}
+
+/* =========================================================
+   Start
+   ========================================================= */
+window.addEventListener("DOMContentLoaded", initApp);
+</script>
+</body>
+</html>
